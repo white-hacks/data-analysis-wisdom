@@ -2,8 +2,9 @@
 /**
  * scripts/check-links.js
  * ----------------------------------------------------------------------------
- * Checks that every article URL in content/articles.yaml (and every Tableau
- * Public profile in content/people.yaml) still responds.
+ * Checks that every external address the site links to still responds:
+ * each article in content/articles.yaml and its alternates, and each
+ * person's Tableau Public profile and website in content/people.yaml.
  *
  * It always uses GET: some hosts (e.g. Blogger, behind vizwiz.com and
  * flerlagetwins.com) answer HEAD with 200 even for deleted posts. Tableau
@@ -28,7 +29,8 @@
  */
 
 const { loadContent } = require("../lib/load-content");
-const { request, mapWithConcurrency } = require("../lib/http");
+const { BLOCKED_STATUSES, request, discardBody, mapWithConcurrency } = require("../lib/http");
+const { readOptions } = require("../lib/cli");
 const { profileNameFromUrl, profileApiUrl } = require("../lib/tableau-public");
 
 /**
@@ -43,7 +45,7 @@ const { profileNameFromUrl, profileApiUrl } = require("../lib/tableau-public");
 async function checkUrl(url, shown = url) {
   try {
     const response = await request(url);
-    await response.body?.cancel().catch(() => {});
+    await discardBody(response);
     return { url: shown, status: response.status, finalUrl: shown === url ? response.url : shown };
   } catch (error) {
     return { url: shown, status: 0, finalUrl: shown, error: error.message };
@@ -56,7 +58,9 @@ async function checkUrl(url, shown = url) {
  * Called once by main().
  *
  * @param {ReturnType<typeof loadContent>} content
- * @returns {{label: string, url: string, checkUrl?: string|null}[]}
+ * @returns {{label: string, url: string, apiUrl?: string|null}[]}
+ *   `apiUrl`, when set, is requested instead of `url` (Tableau Public
+ *   profiles, whose pages answer 200 for any name).
  */
 function collectUrls(content) {
   const urls = content.articles.flatMap((article) => [
@@ -66,7 +70,7 @@ function collectUrls(content) {
   for (const person of content.people) {
     if (person.tableauPublic) {
       const profileName = profileNameFromUrl(person.tableauPublic);
-      urls.push({ label: `person:${person.slug}`, url: person.tableauPublic, checkUrl: profileName ? profileApiUrl(profileName) : null });
+      urls.push({ label: `person:${person.slug}`, url: person.tableauPublic, apiUrl: profileName ? profileApiUrl(profileName) : null });
     }
     if (person.website) urls.push({ label: `person:${person.slug}:website`, url: person.website });
   }
@@ -75,22 +79,21 @@ function collectUrls(content) {
 
 /** Entry point: runs the checks and prints a report. */
 async function main() {
-  const asJson = process.argv.includes("--json");
+  const { json: asJson } = readOptions("check-links", { "--json": "flag" });
   const targets = collectUrls(loadContent());
-  const results = await mapWithConcurrency(targets, 8, async ({ label, url, checkUrl: apiUrl }) => ({
+  const results = await mapWithConcurrency(targets, 8, async ({ label, url, apiUrl }) => ({
     label,
     ...(await checkUrl(apiUrl || url, url)),
   }));
 
-  const blockedStatuses = new Set([401, 403, 429]);
-  const blocked = results.filter((r) => blockedStatuses.has(r.status));
-  const broken = results.filter((r) => (r.status === 0 || r.status >= 400) && !blockedStatuses.has(r.status));
+  const blocked = results.filter((r) => BLOCKED_STATUSES.has(r.status));
+  const broken = results.filter((r) => (r.status === 0 || r.status >= 400) && !BLOCKED_STATUSES.has(r.status));
   if (asJson) {
     console.log(JSON.stringify(results, null, 2));
   } else {
     for (const r of results) {
       const moved = r.finalUrl && r.finalUrl !== r.url ? `  →  ${r.finalUrl}` : "";
-      const error = r.error ? `  (${r.error})` : blockedStatuses.has(r.status) ? "  (blocked for scripts: check in a browser)" : "";
+      const error = r.error ? `  (${r.error})` : BLOCKED_STATUSES.has(r.status) ? "  (blocked for scripts: check in a browser)" : "";
       console.log(`${String(r.status).padStart(3)}  ${r.label}  ${r.url}${moved}${error}`);
     }
     console.log(`\n${results.length} links checked, ${broken.length} broken, ${blocked.length} blocked for scripts.`);
@@ -98,4 +101,6 @@ async function main() {
   process.exitCode = broken.length ? 1 : 0;
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { collectUrls };

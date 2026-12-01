@@ -46,6 +46,8 @@ lib/                  ← reusable JavaScript (documented modules, easy to test;
   filters.js            formatting helpers the templates use ({{ date | readableDate }})
   tableau-public.js     every Tableau Public address (profiles, JSON endpoints, thumbnails)
   text.js               text helpers used to check quotes
+  cli.js                command-line options for the scripts (same rules for all of them)
+  site-files.js         maps the built site's files to their addresses (check-site, browser tests)
   http.js               network helpers used by the scripts (the only module that goes online)
 
 scripts/              ← maintenance commands (see below)
@@ -59,7 +61,7 @@ src/                  ← the website templates (Eleventy + Nunjucks)
   quotes/               quotes index and category pages
   visualizations/       authors index and author pages
   assets/               CSS, JavaScript (menu.js), the logo files (img/logo/) and the share image
-tests/                ← automated checks: unit tests (`npm test`)
+tests/                ← automated checks: unit tests (`npm test`): content, helpers, scripts, check-site
   e2e/                  browser tests (`npm run test:e2e`)
 eleventy.config.js    ← build settings (registers the filters from lib/filters.js)
 .github/workflows/    ← build, test and deploy to GitHub Pages
@@ -106,7 +108,7 @@ Then run `npm run verify:quotes` to confirm the words appear verbatim in the sou
 
 ### Add an expert to Visualizations
 
-1. Add them to `content/people.yaml` (slug, name, Tableau Public profile URL, short bio).
+1. Add them to `content/people.yaml` (slug, name, Tableau Public profile URL, affiliation, short bio, and optionally their website).
 2. Run `npm run fetch:vizzes -- --only their-slug` to download their most-favourited vizzes (it scans all their public workbooks). Thumbnails are Tableau Public's small previews; when Tableau Public has none for a viz, the card shows a striped "No preview on Tableau Public" tile instead.
 
 ### Add a category or subcategory
@@ -125,7 +127,7 @@ Add it to `content/categories.yaml`. Pages, menu entries and breadcrumbs are gen
 | `npm run verify:quotes` | Re-checks every quote against its live article (or the article's alternates). Fails when a quote is missing or its source is gone. | After adding quotes; every few months |
 | `npm run fetch:vizzes` | Refreshes viz galleries from Tableau Public. | After adding a person; every few months |
 
-The last three use the internet. Behind a corporate proxy, prefix them with `NODE_USE_ENV_PROXY=1`. Some sources are PDFs or pages drawn by JavaScript, which the quote checker can't read; it lists those as "not checked" so you can check them by hand.
+The last three use the internet. Behind a corporate proxy, prefix them with `NODE_USE_ENV_PROXY=1` (this needs Node.js 22.21 or newer). They all stop with a one-line message, before going online, if an option is mistyped. Some sources are PDFs or pages drawn by JavaScript, which the quote checker can't read; it lists those as "not checked" so you can check them by hand.
 
 ## Publishing to thetableaurepo.com
 
@@ -143,7 +145,7 @@ One-time setup:
 
 The look follows **The Tableau Repo design system** (a Design System artifact on claude.ai: its README, `tokens.json` and logo files). `src/assets/css/main.css` starts with its tokens and says which role each one plays; change colours, type, spacing or corners there, not in individual rules.
 
-- **Logo**: the design system's files, copied unchanged into `src/assets/img/logo/` (the wordmark is outlined, so never retype it). The header and footer sit on the very dark green `tableaurepo-ink` and use the reversed lockup (`…-horizontal-dark-bg.svg`), 44px tall (40px on phones) with 16px of clear space; the logo links to the home page. The favicon is the mark alone (`…-mark-light-bg.svg`).
+- **Logo**: the design system's files, copied unchanged into `src/assets/img/logo/` (the wordmark is outlined, so never retype it). The header and footer sit on the very dark green `tableaurepo-ink` and use the reversed lockup (`…-horizontal-dark-bg.svg`): in the header 44px tall (40px on phones) with 16px of clear space, linking to the home page; in the footer 40px tall. The favicon is the mark alone (`…-mark-light-bg.svg`).
 - **Colour**: seven colours that recall Tableau (blue `tableaurepo-tableau1`, used for headings and navigation) and Excel (green `tableaurepo-excel`, used for links and buttons), on a warm off-white page (`tableaurepo-paper`) with white cards and pale-green hairlines (`tableaurepo-sage`). Each section has one accent for its bars and marks: green for Articles, blue for Visualizations, bronze (`tableaurepo-optional`) for Short quotes. Bronze is never used for text (3.8:1). Every text colour passes WCAG AA on its background.
 - **Type**: Tahoma for page titles (`tr-title`, 32px bold), Trebuchet MS for the home page subtitle (`tr-subtitle`) and body text (`tr-text`, 16px), Lato for headings (`tr-heading`, 21px) and quotes. Lato is loaded from Google Fonts; Tahoma and Trebuchet MS are system fonts, so devices without them (Android, Linux) show their standard sans-serif. Body text uses a 1.5 line height rather than the design system's 1.08, which is too tight for paragraphs.
 - **Spacing and corners**: 4, 8, 16 and 32px; 4px corners on tags and chart bars, 8px on buttons and cards, 14px on large panels.

@@ -5,8 +5,8 @@
 #   tests, content validation, build, checks on the built pages, and
 #   browser tests in Chromium.
 # - Pushes to `main`: also publish _site to GitHub Pages, served at the
-#   custom domain in src/CNAME (thetableaurepo.com). Other branches only
-#   build and test, so work in progress never goes live.
+#   custom domain set in Settings → Pages (thetableaurepo.com). Other
+#   branches only build and test, so work in progress never goes live.
 #
 # One-time setup in GitHub: Settings → Pages → Build and deployment →
 # Source: "GitHub Actions", then Custom domain: thetableaurepo.com

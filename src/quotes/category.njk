@@ -11,11 +11,11 @@ pagination:
 permalink: "{{ category.quotesUrl }}"
 eleventyComputed:
   title: "{{ category.title | safe }} quotes"
-  description: "{{ category.quoteCount }} short quotes from the {{ category.title | safe }} articles on The Tableau Repository, quoted word for word from Tableau experts and linked to their source."
+  description: "{{ category.quoteCount | plural('short quote') }} from the {{ category.title | safe }} articles on {{ catalog.site.name | safe }}, quoted word for word from Tableau experts and linked to their source."
   accent: bronze
 ---
-{% from "macros/components.njk" import pageHeader, quoteGrid with context %}
-{{ pageHeader(category.title ~ " quotes", "Short quotes from the articles in " ~ category.title ~ ", word for word, each linked to its source.", [{ title: "Short quotes", url: "/quotes/" }], category.quoteCount ~ " quotes") }}
+{% from "macros/components.njk" import pageHeader, sectionHeading, quoteGrid with context %}
+{{ pageHeader(category.title ~ " quotes", "Short quotes from the articles in " ~ category.title ~ ", word for word, each linked to its source.", [catalog.sections.quotes], category.quoteCount | plural("quote")) }}
 
 {%- set topicsWithQuotes = [] -%}
 {%- for topic in category.topics %}{% if topic.quotes.length %}{% set topicsWithQuotes = (topicsWithQuotes.push(topic), topicsWithQuotes) %}{% endif %}{% endfor -%}
@@ -30,10 +30,7 @@ eleventyComputed:
 
 {%- for topic in topicsWithQuotes %}
 <section class="container section" id="{{ topic.slug }}">
-  <div class="section__heading">
-    <h2 class="section__title">{{ topic.title }}</h2>
-    <a class="section__more" href="{{ topic.url }}">Read the {{ topic.placements.count }} articles<span class="visually-hidden"> on {{ topic.title }}</span><span aria-hidden="true"> →</span></a>
-  </div>
+  {% call sectionHeading(topic.title, topic.url) %}Read the {{ topic.placements.count | plural("article") }}<span class="visually-hidden"> on {{ topic.title }}</span>{% endcall %}
   {{ quoteGrid(topic.quotes) }}
 </section>
 {%- endfor %}

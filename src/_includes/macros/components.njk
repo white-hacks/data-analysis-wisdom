@@ -3,35 +3,58 @@
   ----------------------------------------------------------------------------
   Reusable building blocks. Import the ones a page needs:
 
-    {% from "macros/components.njk" import pageHeader, articleCard with context %}
+    {% from "macros/components.njk" import pageHeader, articleList with context %}
 
-  Each macro is documented above its definition: what it renders and which
-  data it expects. `with context` is only needed for macros that use filters
-  registered in eleventy.config.js (all of them, to be safe).
+  Each macro is documented above its definition: what it renders, which
+  data it expects, and where it is used. Import them `with context`:
+  breadcrumbs() and pageHeader() read `catalog.sections` (the section
+  titles and addresses from lib/catalog.js).
 #}
 
 {#
+  externalMark()
+  The ↗ after a link that opens another site in a new tab, plus the words
+  "(opens in a new tab)" for screen readers. The word joiner (&#8288;) keeps
+  the arrow on the same line as the last word. Put it at the end of the
+  link text of every target="_blank" link.
+#}
+{% macro externalMark() -%}
+<span class="external" aria-hidden="true">&#8288;↗</span><span class="visually-hidden"> (opens in a new tab)</span>
+{%- endmacro %}
+
+{#
+  breadcrumbs(trail, current)
+  The "Home / Articles / …" trail above a page title.
+    trail    – the pages above this one: [{ title, url }, …], usually from
+               catalog.sections (Home is added automatically)
+    current  – this page's title
+  Used by pageHeader() and by the author pages.
+#}
+{% macro breadcrumbs(trail, current) %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="{{ catalog.sections.home.url }}">{{ catalog.sections.home.title }}</a></li>
+    {%- for crumb in trail %}
+    <li><a href="{{ crumb.url }}">{{ crumb.title }}</a></li>
+    {%- endfor %}
+    <li aria-current="page">{{ current }}</li>
+  </ol>
+</nav>
+{% endmacro %}
+
+{#
   pageHeader(title, intro, trail, meta)
-  The coloured header at the top of every inner page.
+  The white band at the top of every inner page, under a short bar in the
+  section's accent. (Author pages build their own, with a portrait.)
     title  – page heading (h1)
     intro  – optional paragraph under it
-    trail  – breadcrumb list: [{ title, url }, …] (the current page is added automatically)
+    trail  – breadcrumb list (see breadcrumbs()); none on section index pages
     meta   – optional short line of counts, e.g. "12 articles · 4 quotes"
 #}
 {% macro pageHeader(title, intro, trail, meta) %}
 <header class="page-header">
   <div class="container">
-    {%- if trail and trail.length %}
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <ol>
-        <li><a href="/">Home</a></li>
-        {%- for crumb in trail %}
-        <li><a href="{{ crumb.url }}">{{ crumb.title }}</a></li>
-        {%- endfor %}
-        <li aria-current="page">{{ title }}</li>
-      </ol>
-    </nav>
-    {%- endif %}
+    {%- if trail and trail.length %}{{ breadcrumbs(trail, title) }}{% endif %}
     <h1 class="page-header__title">{{ title }}</h1>
     {%- if intro %}<p class="page-header__intro">{{ intro }}</p>{% endif %}
     {%- if meta %}<p class="page-header__meta">{{ meta }}</p>{% endif %}
@@ -40,43 +63,83 @@
 {% endmacro %}
 
 {#
+  sectionHeading(title, moreUrl, external)
+  A section's h2, with an optional "more" link on the right. The link text
+  is the macro's call body:
+    {% call sectionHeading("Short quotes from these articles", url) %}All quotes{% endcall %}
+    title     – the heading
+    moreUrl   – where the "more" link goes (omit for no link)
+    external  – true when that link opens another site in a new tab
+  Used on topic, quote category and author pages.
+#}
+{% macro sectionHeading(title, moreUrl, external) %}
+<div class="section__heading">
+  <h2 class="section__title">{{ title }}</h2>
+  {%- if moreUrl %}
+  <a class="section__more" href="{{ moreUrl }}"{% if external %} target="_blank" rel="noopener"{% endif %}>{{ caller() if caller }}{% if external %}{{ externalMark() }}{% else %}<span aria-hidden="true"> →</span>{% endif %}</a>
+  {%- endif %}
+</div>
+{% endmacro %}
+
+{#
+  sectionTile(count, title, url, text, accent)
+  One of the three big tiles on the home page (Articles, Visualizations,
+  Short quotes). The title is the tile's link (stretched over the tile).
+    count   – the big number (how many articles, vizzes or quotes)
+    title / url – the section, from catalog.sections
+    text    – one sentence about the section
+    accent  – "excel", "tableau" or "bronze": the bar along the top
+#}
+{% macro sectionTile(count, title, url, text, accent) %}
+<div class="section-tile" data-accent="{{ accent }}">
+  <span class="section-tile__count">{{ count }}</span>
+  <h2 class="section-tile__title"><a href="{{ url }}">{{ title }}</a></h2>
+  <p>{{ text }}</p>
+</div>
+{% endmacro %}
+
+{#
   linkCard(title, url, description, meta, preview)
   A card that links to another page on the site (a category, a subcategory,
-  a quote category…). Only the title is the link, so screen readers announce
-  a short link name; CSS stretches its click area over the whole card. Its
-  accent bar takes the page's accent (body data-accent).
-    preview  – optional list of strings shown as a short "includes" list
+  a quote category). Only the title is a link, so screen readers announce a
+  short link name; CSS stretches its click area over the whole card. Its
+  accent bar takes the page's accent (body data-accent). Used directly
+  under a page's h1, so its title is an h2.
+    title / url  – the page it links to
+    description  – optional sentence under the title
+    meta         – optional counts line, e.g. "5 topics · 62 articles"
+    preview      – optional list of strings shown as a short "includes" list
 #}
 {% macro linkCard(title, url, description, meta, preview) %}
 <div class="link-card">
-  <a class="link-card__title" href="{{ url }}">{{ title }}</a>
-  {%- if description %}<span class="link-card__description">{{ description }}</span>{% endif %}
+  <h2 class="link-card__title"><a href="{{ url }}">{{ title }}</a></h2>
+  {%- if description %}<p>{{ description }}</p>{% endif %}
   {%- if preview and preview.length %}
-  <span class="link-card__preview">
+  <p class="link-card__preview">
     {%- for line in preview %}<span>{{ line }}</span>{% endfor -%}
-  </span>
+  </p>
   {%- endif %}
-  {%- if meta %}<span class="link-card__meta">{{ meta }}<span class="link-card__arrow" aria-hidden="true">→</span></span>{% endif %}
+  {%- if meta %}<p class="link-card__meta">{{ meta }}<span class="link-card__arrow" aria-hidden="true">→</span></p>{% endif %}
 </div>
 {% endmacro %}
 
 {#
   articleCard(item)
-  One article in a topic list. `item` is { article, note } as produced by
-  collectPlacements() in lib/catalog.js. The title opens the original
-  article in a new tab; featured authors link to their Visualizations page;
-  other published versions of the same article (article.alternates) are
-  listed under "Also published".
+  One article in a list. `item` is { article, note } as produced by
+  collectPlacements() in lib/catalog.js (or person.articleItems). The title
+  opens the original article in a new tab; featured authors link to their
+  Visualizations page; other published versions of the same article
+  (article.alternates) are listed under "Also published".
 #}
 {% macro articleCard(item) %}
 {%- set a = item.article -%}
 <article class="article-card">
   <p class="article-card__meta">
-    <span class="article-card__publisher">{{ a.publisher }}</span>
+    <span>{{ a.publisher }}</span>
     {%- if a.published %}<span aria-hidden="true"> · </span><span>{{ a.published | readableDate }}</span>{% endif %}
   </p>
   <h3 class="article-card__title">
-    <a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.title }}<span class="external" aria-hidden="true">&#8288;↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+    <a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.title }}{{ externalMark() }}</a>
   </h3>
   <p class="article-card__authors">
     {%- for author in a.authorLinks -%}
@@ -84,22 +147,22 @@
       {%- if not loop.last %}, {% endif -%}
     {%- endfor -%}
   </p>
-  <p class="article-card__summary">{{ a.summary }}</p>
+  <p>{{ a.summary }}</p>
   {%- if item.note %}<p class="article-card__note"><span class="article-card__label">Why it's here</span> {{ item.note }}</p>{% endif %}
   {%- for alt in a.alternates %}
   <p class="article-card__alternate">
     <span class="article-card__label">Also published</span>
-    <a href="{{ alt.url }}" target="_blank" rel="noopener">{{ alt.publisher }}{% if alt.published %}, {{ alt.published | readableDate }}{% endif %}<span class="external" aria-hidden="true">&#8288;↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+    <a href="{{ alt.url }}" target="_blank" rel="noopener">{{ alt.publisher }}{% if alt.published %}, {{ alt.published | readableDate }}{% endif %}{{ externalMark() }}</a>
     {%- if alt.note %} {{ alt.note }}{% endif %}
   </p>
   {%- endfor %}
-  {%- if a.caveat %}<p class="article-card__caveat">{{ a.caveat }}</p>{% endif %}
+  {%- if a.caveat %}<p class="article-card__caveat"><span class="article-card__label">Heads-up</span> {{ a.caveat }}</p>{% endif %}
 </article>
 {% endmacro %}
 
 {#
   articleList(items)
-  A responsive grid of article cards.
+  A responsive grid of article cards (see articleCard()).
 #}
 {% macro articleList(items) %}
 <div class="card-grid card-grid--articles">
@@ -120,7 +183,7 @@
       {%- if quote.authorUrl %}<a href="{{ quote.authorUrl }}">{{ quote.author }}</a>{% else %}{{ quote.author }}{% endif -%}
     </span>
     {%- if quote.source %}
-    <cite class="quote-card__source"><a href="{{ quote.source.url }}" target="_blank" rel="noopener">{{ quote.source.title }}<span class="external" aria-hidden="true">&#8288;↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></cite>
+    <cite class="quote-card__source"><a href="{{ quote.source.url }}" target="_blank" rel="noopener">{{ quote.source.title }}{{ externalMark() }}</a></cite>
     {%- endif %}
   </figcaption>
 </figure>
@@ -128,7 +191,7 @@
 
 {#
   quoteGrid(quotes)
-  Quotes laid out in balanced columns.
+  Quotes laid out in balanced columns (see quoteCard()).
 #}
 {% macro quoteGrid(quotes) %}
 <div class="quote-grid">
@@ -160,8 +223,9 @@
 
 {#
   personCard(person)
-  An author on the Visualizations page: their name links to their page on
-  this site, and a second link goes straight to their Tableau Public profile.
+  An author on the Visualizations page: their name and a "See N vizzes"
+  button link to their page on this site, and a third link goes straight
+  to their Tableau Public profile.
 #}
 {% macro personCard(person) %}
 <article class="person-card">
@@ -176,7 +240,7 @@
       <p class="person-card__affiliation">{{ person.affiliation }}</p>
     </div>
   </div>
-  <p class="person-card__bio">{{ person.bio }}</p>
+  <p>{{ person.bio }}</p>
   {%- set previews = person.gallery.vizzes | selectattr("thumbnail") %}
   {%- if previews.length %}
   <div class="person-card__strip" aria-hidden="true">
@@ -186,19 +250,21 @@
   </div>
   {%- endif %}
   <p class="person-card__links">
-    <a class="button button--primary" href="{{ person.url }}">See {{ person.gallery.vizzes.length }} vizzes<span class="visually-hidden"> by {{ person.name }}</span></a>
-    <a class="button" href="{{ person.tableauPublic }}" target="_blank" rel="noopener">Tableau Public profile<span class="external" aria-hidden="true">&#8288;↗</span><span class="visually-hidden"> of {{ person.name }} (opens in a new tab)</span></a>
+    <a class="button button--primary" href="{{ person.url }}">See {{ person.gallery.vizzes.length | plural("viz", "vizzes") }}<span class="visually-hidden"> by {{ person.name }}</span></a>
+    <a class="button" href="{{ person.tableauPublic }}" target="_blank" rel="noopener">Tableau Public profile<span class="visually-hidden"> of {{ person.name }}</span>{{ externalMark() }}</a>
   </p>
 </article>
 {% endmacro %}
 
 {#
   callout(title, text)
-  A highlighted box for the guide's takeaways and notes.
+  A highlighted box for a topic's takeaway from the guide, with its title as
+  a small label. role="note" (not a landmark): it belongs to the page's
+  main content.
 #}
 {% macro callout(title, text) %}
-<aside class="callout">
+<div class="callout" role="note" aria-label="{{ title }}">
   <p class="callout__title">{{ title }}</p>
-  <p class="callout__text">{{ text }}</p>
-</aside>
+  <p>{{ text }}</p>
+</div>
 {% endmacro %}

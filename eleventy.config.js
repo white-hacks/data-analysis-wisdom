@@ -15,6 +15,14 @@ const { loadContent } = require("./lib/load-content");
 const { validateContent } = require("./lib/validate");
 const { FILTERS } = require("./lib/filters");
 
+/**
+ * Configures a build: content validation before it starts, the folders to
+ * watch and copy, and the template filters. Eleventy calls it at the start
+ * of every `npm run build` and `npm start`.
+ *
+ * @param {object} eleventyConfig  Eleventy's configuration API.
+ * @returns {object} Where the templates, includes, data and output live.
+ */
 module.exports = function (eleventyConfig) {
   // Stop the build with a readable list of problems if the content is broken.
   eleventyConfig.on("eleventy.before", () => {
@@ -24,7 +32,7 @@ module.exports = function (eleventyConfig) {
     }
   });
 
-  // Rebuild when content files change during `npm start`.
+  // Rebuild when content files or the data logic change during `npm start`.
   eleventyConfig.addWatchTarget("./content/");
   eleventyConfig.addWatchTarget("./lib/");
 
@@ -42,8 +50,7 @@ module.exports = function (eleventyConfig) {
       data: "_data",
       output: "_site",
     },
-    templateFormats: ["njk", "md"],
+    templateFormats: ["njk"],
     htmlTemplateEngine: "njk",
-    markdownTemplateEngine: "njk",
   };
 };

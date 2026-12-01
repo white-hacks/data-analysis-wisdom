@@ -7,7 +7,7 @@ eleventyExcludeFromCollections: true
 noindex: true
 ---
 {% from "macros/components.njk" import pageHeader with context %}
-{{ pageHeader("Page not found", "That page isn't in the repo. Try the menu, or start from one of the sections below.") }}
+{{ pageHeader("Page not found", "That page isn't on " ~ catalog.site.name ~ ". Try the menu, or start from one of the sections below.") }}
 <section class="container section">
   <ul class="chips">
     {%- for item in catalog.navigation %}<li><a class="chip" href="{{ item.url }}">{{ item.title }}</a></li>{% endfor %}

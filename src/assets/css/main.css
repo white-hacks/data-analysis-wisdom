@@ -36,7 +36,7 @@
   --tableaurepo-optional: #9b754e;       /* warm bronze accent: graphics only */
   --tableaurepo-optional-light: #d6b791; /* light bronze: accents on dark or green grounds */
   --tableaurepo-paper: #f6f4ef;          /* warm off-white page ground */
-  --tableaurepo-sage: #dfe8e3;           /* pale green: hairlines, row bands, hover fills */
+  --tableaurepo-sage: #dfe8e3;           /* pale green: hairlines, hover fills, text on ink */
   --tableaurepo-ink: #1f2c28;            /* green-black: body text, header and footer ground */
 
   /* Type: families and styles from the design system. */
@@ -45,10 +45,18 @@
   --font-tahoma: 'Tahoma', sans-serif;
   --text-tr-title: 700 32px/1.5 var(--font-tahoma);          /* page titles */
   --text-tr-subtitle: 600 24px/1.5 var(--font-trebuchet-ms); /* home page subtitle */
+  /* Lato and Trebuchet MS have no 600 weight, so tr-heading and
+     tr-subtitle render in bold (700). The values stay as the design system
+     gives them. */
   --text-tr-heading: 600 21px/1.5 var(--font-lato);          /* section headings */
   /* Body text. The design system gives it a 1.08 line height; paragraphs
      here run to several lines, so they use 1.5 like the other styles. */
   --text-tr-text: 400 16px/1.5 var(--font-trebuchet-ms);
+  /* Smaller sizes for the site's secondary text, around tr-text's 16px. */
+  --size-label: 12px;  /* uppercase labels (publisher, "Why it's here") */
+  --size-small: 14px;  /* meta lines, buttons, breadcrumbs, chips */
+  --size-body: 16px;   /* tr-text */
+  --size-lead: 18px;   /* card titles, quotes */
 
   /* Spacing and corners from the design system. */
   --space-1: 4px;   /* hairline gaps */
@@ -58,6 +66,7 @@
   --radius-sm: 4px; /* inputs, tags, chart bars */
   --radius-md: 8px; /* buttons, cards */
   --radius-lg: 14px;/* large panels */
+  --bar: var(--space-1); /* thickness of the accent bars on cards and page headers */
 
   /* Roles: which token does which job on this site. Contrast on white /
      paper: ink 14.5 / 13.2, tableau1 8.9 / 8.1, excel 6.6 / 6.0. */
@@ -67,12 +76,13 @@
   --hover: var(--tableaurepo-sage);      /* hover fills */
   --text: var(--tableaurepo-ink);        /* body text */
   --heading: var(--tableaurepo-tableau1);/* headings, navigation, secondary text */
-  --link: var(--tableaurepo-excel);      /* links and primary buttons */
+  --link: var(--tableaurepo-excel);      /* links, buttons, hover borders */
+  --label: var(--tableaurepo-excel);     /* small uppercase labels, subtitles */
   --focus: var(--tableaurepo-excel);     /* focus ring on light grounds */
   --focus-on-dark: var(--tableaurepo-optional-light); /* 7.6:1 on ink */
   --accent: var(--tableaurepo-excel);
   /* Menus float over the page; their shadow is ink at low strength. */
-  --elevation: 0 8px 24px rgb(31 44 40 / 0.18);
+  --elevation: 0 var(--space-2) 24px color-mix(in srgb, var(--tableaurepo-ink) 18%, transparent);
 
   --header-h: 76px; /* 44px logo + space-4 above and below */
   --gutter: var(--space-4);
@@ -127,19 +137,20 @@ img { max-width: 100%; display: block; }
 .section__heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-8); margin-bottom: var(--space-4); }
 .section__heading .section__title { margin-bottom: 0; }
 .section__title { margin-bottom: var(--space-4); }
-.section__more { font-weight: 700; font-size: 15px; text-decoration: none; }
+.section__more { font-weight: 700; font-size: var(--size-small); text-decoration: none; }
 .section__more:hover { text-decoration: underline; }
 
 .card-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-.card-grid--articles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.card-grid--articles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); } /* cards in a row share its height */
 .card-grid--people { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
 .card-grid--vizzes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
 .card-grid--sections { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 
 /* 4. Header and logo -------------------------------------------------------------
    The header sits on tableaurepo-ink, with the design system's reversed
-   logo (paper tile, green bars; "The Tableau" in paper, "Repository" in
-   sage) at 44px tall and space-4 of clear space around it. */
+   logo (paper tile with green bars and one bronze bar; "The Tableau" in
+   paper, "Repository" in sage) at 44px tall (40px on phones) and space-4
+   of clear space around it. */
 .site-header {
   position: sticky; top: 0; z-index: 50;
   background: var(--tableaurepo-ink); color: var(--tableaurepo-paper);
@@ -175,11 +186,11 @@ img { max-width: 100%; display: block; }
   height: 40px; padding: 0 var(--space-4);
   border: 1px solid var(--tableaurepo-sage); border-radius: var(--radius-md);
   background: transparent; color: var(--tableaurepo-paper);
-  font: 700 15px/1 var(--font-trebuchet-ms); cursor: pointer;
+  font: 700 var(--size-small)/1 var(--font-trebuchet-ms); cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.menu.is-open .menu__trigger { background: var(--tableaurepo-excel); }
-@media (hover: hover) { .menu__trigger:hover { background: var(--tableaurepo-excel); } }
+.menu.is-open .menu__trigger { background: var(--link); }
+@media (hover: hover) { .menu__trigger:hover { background: var(--link); } }
 .menu__icon { display: grid; gap: 3px; width: 16px; }
 .menu__icon span { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: transform 0.2s ease, opacity 0.2s ease; }
 .menu.is-open .menu__icon span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
@@ -192,8 +203,8 @@ img { max-width: 100%; display: block; }
   flex: 1; display: block; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm);
   color: var(--heading); text-decoration: none; line-height: 1.35;
 }
-.menu__link.is-active { font-weight: 700; }
-.menu__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--tableaurepo-excel); }
+.menu__link.is-current { font-weight: 700; }
+.menu__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--link); }
 .menu__expand {
   flex: none; width: 40px; height: 40px; border: 0; border-radius: var(--radius-sm);
   background: transparent; color: var(--heading); cursor: pointer;
@@ -218,12 +229,12 @@ img { max-width: 100%; display: block; }
   display: none;
 }
 .menu.is-open .menu__panel { display: block; }
-.menu__panel .menu__list .menu__list { display: none; padding: 2px 0 var(--space-2) var(--space-4); margin-left: var(--space-4); border-left: 2px solid var(--line); width: 100%; }
+.menu__panel .menu__list .menu__list { display: none; padding: 0 0 var(--space-2) var(--space-4); margin-left: var(--space-4); border-left: 2px solid var(--line); width: 100%; }
 .menu__item.is-expanded > .menu__list { display: block; }
 .menu__item.is-expanded > .menu__expand::before { transform: rotate(-135deg); }
-.menu__list--level-1 > .menu__item > .menu__link { font-family: var(--font-lato); font-size: 18px; font-weight: 700; }
+.menu__list--level-1 > .menu__item > .menu__link { font-family: var(--font-lato); font-size: var(--size-lead); font-weight: 700; }
 /* The section the visitor is in (Articles, Visualizations, Short quotes). */
-.menu__list--level-1 > .menu__item > .menu__link.is-active { color: var(--link); }
+.menu__list--level-1 > .menu__item > .menu__link.is-current { color: var(--link); }
 
 /* Desktop with a real hover pointer: hidden panel + left-cascading fly-outs.
    Two modes share this block:
@@ -261,7 +272,7 @@ img { max-width: 100%; display: block; }
     background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
     box-shadow: var(--elevation);
   }
-  .menu__list--level-1 > .menu__item > .menu__link { font-size: 16px; }
+  .menu__list--level-1 > .menu__item > .menu__link { font-size: var(--size-body); }
   .menu__item { flex-wrap: nowrap; }
   .menu__expand { display: none; }
   /* With menu.js, the chevron button sits over the chevron drawn on the
@@ -276,19 +287,21 @@ img { max-width: 100%; display: block; }
   .menu--aim .menu__item > .menu__link:hover,
   .menu--aim .menu__item.is-active > .menu__link { background: var(--hover); }
 
-  /* Fly-outs: positioned to the left of their parent item. */
+  /* Fly-outs: to the left of their parent item, a space-2 gap away, and
+     moved up by the list's padding and border so their first entry lines
+     up with the parent entry. */
   .menu__panel .menu__list .menu__list {
-    display: block; position: absolute; z-index: 1; top: -5px; right: 100%; width: auto;
-    margin: 0 6px 0 0; padding: var(--space-1); border-left: 1px solid var(--line);
-    visibility: hidden; opacity: 0; transform: translateX(6px);
+    display: block; position: absolute; z-index: 1; top: calc(-1 * (var(--space-1) + 1px)); right: 100%; width: auto;
+    margin: 0 var(--space-2) 0 0; padding: var(--space-1); border-left: 1px solid var(--line);
+    visibility: hidden; opacity: 0; transform: translateX(var(--space-2));
     transition: opacity 0.14s ease 0.36s, transform 0.14s ease 0.36s, visibility 0s linear 0.5s;
   }
   .menu--aim .menu__panel .menu__list .menu__list {
     transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s linear 0.12s;
   }
-  /* An invisible bridge across the 6px gap so the pointer never "falls off". */
+  /* An invisible bridge across that gap so the pointer never "falls off". */
   .menu__panel .menu__list .menu__list::after {
-    content: ""; position: absolute; top: 0; bottom: 0; right: -8px; width: 8px;
+    content: ""; position: absolute; top: 0; bottom: 0; right: calc(-1 * var(--space-2)); width: var(--space-2);
   }
   .menu:not(.menu--aim) .menu__item--parent:hover > .menu__list,
   .menu:not(.menu--aim) .menu__item--parent:focus-within > .menu__list {
@@ -304,8 +317,9 @@ img { max-width: 100%; display: block; }
   /* A long fly-out with no further fly-outs inside (e.g. the list of
      authors) scrolls instead of running off the bottom of a short window.
      menu.js sets its exact max-height from where it opens; this is the
-     fallback without the script. Lists that contain fly-outs can't scroll:
-     that would clip them. */
+     fallback without the script, leaving room for the header, the panel's
+     top padding and the entries above the fly-out. Lists that contain
+     fly-outs can't scroll: that would clip them. */
   .menu__list--level-2:not(:has(.menu__item--parent)) {
     max-height: calc(100vh - var(--header-h) - 96px); overflow-y: auto; overscroll-behavior: contain;
   }
@@ -327,18 +341,18 @@ img { max-width: 100%; display: block; }
 }
 /* Short bar in the section's accent, aligned with the content. */
 .page-header > .container::before {
-  content: ""; display: block; width: var(--space-8); height: 4px; border-radius: var(--radius-sm);
+  content: ""; display: block; width: var(--space-8); height: var(--bar); border-radius: var(--radius-sm);
   background: var(--accent); margin-bottom: var(--space-4);
 }
 .page-header__title { max-width: 30ch; }
 .page-header__intro { margin-top: var(--space-2); max-width: 68ch; }
 .page-header__meta {
   margin-top: var(--space-4); display: inline-flex; align-items: center; gap: var(--space-2);
-  font-size: 14px; font-weight: 700; color: var(--heading);
+  font-size: var(--size-small); font-weight: 700; color: var(--heading);
 }
-.page-header__meta::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--accent); }
+.page-header__meta::before { content: ""; width: 10px; height: 10px; border-radius: var(--radius-sm); background: var(--accent); }
 
-.breadcrumbs ol { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); font-size: 14px; color: var(--heading); }
+.breadcrumbs ol { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); font-size: var(--size-small); color: var(--heading); }
 .breadcrumbs li + li::before { content: "/"; margin-right: var(--space-1); }
 .breadcrumbs a { color: var(--heading); text-decoration: none; }
 .breadcrumbs a:hover { text-decoration: underline; }
@@ -349,7 +363,7 @@ img { max-width: 100%; display: block; }
 @media (min-width: 960px) { .hero__inner { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: calc(var(--space-8) * 2); } }
 /* Title and subtitle mirror the wordmark: Tableau blue, then Excel green. */
 .hero__title span { display: block; }
-.hero__subtitle { margin-top: var(--space-2); font: var(--text-tr-subtitle); color: var(--tableaurepo-excel); }
+.hero__subtitle { margin-top: var(--space-2); font: var(--text-tr-subtitle); color: var(--label); }
 .hero__lede { margin-top: var(--space-4); max-width: 60ch; }
 
 /* Mini bar chart: one bar per category, sorted longest first on a single
@@ -357,186 +371,170 @@ img { max-width: 100%; display: block; }
    axis and rounded (radius-sm) at the data end; values sit at the bar tip
    in text colour. */
 .mini-chart { margin: 0; padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.mini-chart__title { font: 700 16px/1.5 var(--font-lato); color: var(--heading); margin-bottom: var(--space-2); }
+.mini-chart__title { font: 700 var(--size-body)/1.5 var(--font-lato); color: var(--heading); margin-bottom: var(--space-2); }
 .mini-chart__rows { list-style: none; margin: 0; padding: 0; display: grid; }
 .mini-chart__row {
   display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); align-items: center; gap: var(--space-2);
-  padding: 6px var(--space-2); border-radius: var(--radius-sm); color: var(--text); text-decoration: none;
+  padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); color: var(--text); text-decoration: none;
 }
 .mini-chart__row:hover { background: var(--hover); }
-.mini-chart__label { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-chart__label { font-size: var(--size-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* The track stretches over the row's padding so the axis runs unbroken. */
-.mini-chart__track { align-self: stretch; margin-block: -6px; display: flex; align-items: center; gap: var(--space-2); border-left: 3px solid var(--tableaurepo-excel); min-height: 34px; }
-.mini-chart__bar { display: block; height: 18px; width: calc(var(--value) * 0.82); min-width: 3px; background: var(--tableaurepo-excel); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-.mini-chart__value { font-size: 14px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.mini-chart__track { align-self: stretch; margin-block: calc(-1 * var(--space-1)); display: flex; align-items: center; gap: var(--space-2); border-left: 3px solid var(--link); min-height: var(--space-8); }
+.mini-chart__bar { display: block; height: 18px; width: calc(var(--value) * 0.82); min-width: 3px; background: var(--link); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.mini-chart__value { font-size: var(--size-small); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 
-.section-tile {
-  position: relative; display: flex; flex-direction: column; gap: var(--space-1);
-  padding: var(--space-4); border-radius: var(--radius-md); color: var(--text);
-  background: var(--card); border: 1px solid var(--line); overflow: hidden;
-  transition: border-color 0.15s ease;
-}
-.section-tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent); }
-.section-tile:hover { border-color: var(--tableaurepo-excel); }
-.section-tile__count { margin-top: var(--space-2); font: var(--text-tr-title); color: var(--heading); line-height: 1.2; }
+.section-tile { display: flex; flex-direction: column; gap: var(--space-1); color: var(--text); }
+.section-tile__count { font: var(--text-tr-title); color: var(--heading); line-height: 1.2; }
 .section-tile__title { font: var(--text-tr-heading); }
-.section-tile__text { font-size: 15px; }
 
-/* 8. Cards -------------------------------------------------------------------------- */
-/* Link card: a card that links to another page on the site. */
-.link-card {
-  position: relative; display: flex; flex-direction: column; gap: var(--space-2);
-  padding: calc(var(--space-4) + 4px) var(--space-4) var(--space-4); border-radius: var(--radius-md);
-  background: var(--card); border: 1px solid var(--line); color: var(--text); overflow: hidden;
-  transition: border-color 0.15s ease;
+/* 8. Cards --------------------------------------------------------------------------
+   Every card is a white panel with a sage hairline and 8px corners; cards
+   that link somewhere also show the section accent as a bar along the top
+   and a green border on hover. */
+.article-card, .quote-card, .viz-card, .person-card, .link-card, .section-tile, .callout, .pager__link {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
 }
-.link-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent); }
-.link-card:hover { border-color: var(--tableaurepo-excel); }
+.link-card, .section-tile, .callout {
+  position: relative; overflow: hidden;
+  padding: calc(var(--space-4) + var(--bar)) var(--space-4) var(--space-4);
+}
+.link-card::before, .section-tile::before, .callout::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: var(--bar); background: var(--accent);
+}
+.link-card, .section-tile, .viz-card, .pager__link { transition: border-color 0.15s ease, background-color 0.15s ease; }
+.link-card:hover, .section-tile:hover, .viz-card:hover, .pager__link:hover { border-color: var(--link); }
+
+/* Small uppercase labels: an article's publisher and date, "Why it's
+   here", "Also published", "Heads-up", takeaway titles, pager labels. */
+.article-card__meta, .article-card__label, .callout__title, .pager__label {
+  font: 700 var(--size-label)/1.5 var(--font-trebuchet-ms); letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+/* Link card: a card that links to another page on the site. */
+.link-card { display: flex; flex-direction: column; gap: var(--space-2); color: var(--text); }
 .link-card__title { font: var(--text-tr-heading); line-height: 1.3; }
-/* "Stretched link": the title is the only link in a card or tile, and its
-   ::after covers the whole card, so the card is clickable while screen
+/* "Stretched link": the link inside the title is the card's only link, and
+   its ::after covers the whole card, so the card is clickable while screen
    readers announce just the title. The focus ring is drawn on the card. */
-.link-card__title, .section-tile__title { color: var(--heading); text-decoration: none; }
-.link-card__title::after, .section-tile__title::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-md); }
-.link-card__title:focus-visible, .section-tile__title:focus-visible { outline: none; }
-.link-card__title:focus-visible::after, .section-tile__title:focus-visible::after { outline: 3px solid var(--focus); outline-offset: -3px; }
-.link-card__description { font-size: 15px; }
-.link-card__preview { display: grid; gap: var(--space-1); padding-top: var(--space-2); border-top: 1px solid var(--line); font-size: 14px; color: var(--heading); }
+.link-card__title a, .section-tile__title a { color: var(--heading); text-decoration: none; }
+.link-card__title a::after, .section-tile__title a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-md); }
+.link-card__title a:focus-visible, .section-tile__title a:focus-visible { outline: none; }
+.link-card__title a:focus-visible::after, .section-tile__title a:focus-visible::after { outline: 3px solid var(--focus); outline-offset: -3px; }
+.link-card__preview { display: grid; gap: var(--space-1); padding-top: var(--space-2); border-top: 1px solid var(--line); font-size: var(--size-small); color: var(--heading); }
 .link-card__preview span { padding-left: var(--space-4); position: relative; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.link-card__preview span::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; border-radius: 1px; background: var(--accent); }
-.link-card__meta { margin-top: auto; padding-top: var(--space-2); display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; color: var(--heading); }
-.link-card__arrow { font-size: 18px; color: var(--link); transition: transform 0.18s ease; }
+.link-card__preview span::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; background: var(--accent); }
+.link-card__meta { margin-top: auto; padding-top: var(--space-2); display: flex; justify-content: space-between; align-items: center; font-size: var(--size-small); font-weight: 700; color: var(--heading); }
+.link-card__arrow { font-size: var(--size-lead); color: var(--link); transition: transform 0.18s ease; }
 .link-card:hover .link-card__arrow { transform: translateX(3px); }
 
 /* Article card. */
-.article-card {
-  display: flex; flex-direction: column; gap: var(--space-2); height: 100%;
-  padding: var(--space-4); border-radius: var(--radius-md);
-  background: var(--card); border: 1px solid var(--line);
-}
-.article-card__meta { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--heading); }
-.article-card__title { font-size: 18px; line-height: 1.35; }
+.article-card { display: flex; flex-direction: column; gap: var(--space-2); height: 100%; padding: var(--space-4); }
+.article-card__meta { color: var(--heading); }
+.article-card__title { font-size: var(--size-lead); line-height: 1.35; }
 .article-card__title a { color: var(--heading); text-decoration: none; background-image: linear-gradient(var(--link), var(--link)); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size 0.25s ease; }
 .article-card__title a:hover { background-size: 100% 2px; }
-.article-card__authors { font-size: 14px; font-weight: 700; color: var(--heading); }
-.article-card__note { font-size: 15px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--surface); }
-.article-card__label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tableaurepo-excel); margin-bottom: 2px; }
-.article-card__alternate { font-size: 14px; color: var(--heading); }
+.article-card__authors { font-size: var(--size-small); font-weight: 700; color: var(--heading); }
+.article-card__note, .article-card__caveat { font-size: var(--size-small); padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--surface); }
+.article-card__caveat { border: 1px solid var(--tableaurepo-optional); }
+.article-card__label { display: block; color: var(--label); }
+.article-card__alternate { font-size: var(--size-small); color: var(--heading); }
 .article-card__alternate a { font-weight: 700; }
-.article-card__caveat { font-size: 14px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--tableaurepo-optional); }
-.article-card__caveat::before { content: "Heads-up · "; font-weight: 700; }
 /* The ↗ after external links. The templates start it with a word joiner
    (&#8288;) so it can never wrap onto a line of its own. */
 .external { padding-left: 0.25em; font-size: 0.85em; color: var(--heading); }
 
 /* Quote card: Lato italic on white, with a quotation mark in the accent. */
 .quote-grid { columns: 3 300px; column-gap: var(--space-4); }
-.quote-card {
-  break-inside: avoid; margin: 0 0 var(--space-4); padding: var(--space-4);
-  border-radius: var(--radius-md); background: var(--card); border: 1px solid var(--line);
-  position: relative;
-}
+.quote-card { break-inside: avoid; margin: 0 0 var(--space-4); padding: var(--space-4); position: relative; }
 .quote-card::before {
   content: "“"; position: absolute; top: var(--space-2); left: var(--space-4);
   font: 700 48px/1 var(--font-lato); color: var(--accent);
 }
 .quote-card__text { margin: 0; padding-top: var(--space-8); }
-.quote-card__text p { font: italic 400 18px/1.5 var(--font-lato); color: var(--text); }
-.quote-card__credit { margin-top: var(--space-4); padding-top: var(--space-2); border-top: 1px solid var(--line); display: grid; gap: 2px; font-size: 14px; }
+.quote-card__text p { font: italic 400 var(--size-lead)/1.5 var(--font-lato); color: var(--text); }
+.quote-card__credit { margin-top: var(--space-4); padding-top: var(--space-2); border-top: 1px solid var(--line); display: grid; gap: var(--space-1); font-size: var(--size-small); }
 .quote-card__author { font-weight: 700; color: var(--text); }
 .quote-card__source { font-style: normal; }
 
 /* Viz card: Tableau Public thumbnail. */
-.viz-card {
-  display: flex; flex-direction: column; border-radius: var(--radius-md); overflow: hidden;
-  background: var(--card); border: 1px solid var(--line);
-  color: var(--text); text-decoration: none;
-  transition: border-color 0.15s ease;
-}
-.viz-card:hover { border-color: var(--tableaurepo-excel); }
+.viz-card { display: flex; flex-direction: column; overflow: hidden; color: var(--text); text-decoration: none; }
 /* Tableau Public previews are 736×454; the frame matches so nothing is cropped. */
 .viz-card__frame { display: block; aspect-ratio: 736 / 454; background: var(--hover); overflow: hidden; border-bottom: 1px solid var(--line); }
 /* Shown when Tableau Public has no preview image for a viz. */
 .viz-card__no-preview {
   display: grid; place-items: center; height: 100%; padding: var(--space-4); text-align: center;
-  font-size: 14px; font-weight: 700; color: var(--heading);
+  font-size: var(--size-small); font-weight: 700; color: var(--heading);
   background: repeating-linear-gradient(135deg, var(--tableaurepo-paper) 0 10px, var(--tableaurepo-sage) 10px 20px);
 }
 .viz-card__frame img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 0.4s ease; }
 .viz-card:hover .viz-card__frame img { transform: scale(1.03); }
 .viz-card__body { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-4) var(--space-4); }
-.viz-card__title { font: 700 16px/1.35 var(--font-lato); color: var(--heading); overflow-wrap: anywhere; }
-.viz-card__stats { font-size: 13px; color: var(--heading); font-variant-numeric: tabular-nums; }
+.viz-card__title { font: 700 var(--size-body)/1.35 var(--font-lato); color: var(--heading); overflow-wrap: anywhere; }
+.viz-card__stats { font-size: var(--size-small); color: var(--heading); font-variant-numeric: tabular-nums; }
 
 /* Person card (Visualizations index). */
-.person-card {
-  display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4);
-  border-radius: var(--radius-md); background: var(--card); border: 1px solid var(--line);
-}
+.person-card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
 .person-card__top { display: flex; align-items: center; gap: var(--space-4); }
 .person-card__name a { color: var(--heading); text-decoration: none; }
 .person-card__name a:hover { text-decoration: underline; }
-.person-card__affiliation { font-size: 14px; color: var(--heading); }
-.person-card__bio { font-size: 15px; }
+.person-card__affiliation { font-size: var(--size-small); color: var(--heading); }
 .person-card__strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .person-card__strip img { width: 100%; aspect-ratio: 736 / 454; object-fit: cover; object-position: top; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--hover); }
 .person-card__links { margin-top: auto; display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.person-card__links .button { font-size: 14px; }
 
 .avatar { width: 64px; height: 64px; flex: none; border-radius: 50%; object-fit: cover; background: var(--hover); border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--line); }
 .avatar--large { width: 96px; height: 96px; }
-.avatar--initials { display: grid; place-items: center; font: 700 24px/1 var(--font-lato); color: var(--heading); }
+.avatar--initials { display: grid; place-items: center; font: 700 var(--size-lead)/1 var(--font-lato); color: var(--heading); }
 
 /* 9. Small components --------------------------------------------------------------- */
 /* Buttons: brand green with paper text (primary), or white with green
    text and outline (secondary). */
 .button {
   display: inline-flex; align-items: center; gap: var(--space-1); min-height: 40px; padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md); border: 1px solid var(--tableaurepo-excel); background: var(--card);
-  color: var(--tableaurepo-excel); font: 700 15px/1.3 var(--font-trebuchet-ms); text-decoration: none;
+  border-radius: var(--radius-md); border: 1px solid var(--link); background: var(--card);
+  color: var(--link); font: 700 var(--size-small)/1.3 var(--font-trebuchet-ms); text-decoration: none;
   max-width: 100%; overflow-wrap: anywhere;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .button:hover { background: var(--hover); }
 .button .external { color: inherit; }
-.button--primary { background: var(--tableaurepo-excel); color: var(--tableaurepo-paper); }
-.button--primary:hover { background: var(--tableaurepo-ink); border-color: var(--tableaurepo-ink); }
+.button--primary { background: var(--link); color: var(--tableaurepo-paper); }
+.button--primary:hover { background: var(--text); border-color: var(--text); }
 
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; }
-.chip { display: inline-block; padding: var(--space-1) var(--space-4); border-radius: var(--radius-sm); background: var(--card); border: 1px solid var(--line); color: var(--heading); font-size: 14px; font-weight: 700; text-decoration: none; }
+.chip { display: inline-block; padding: var(--space-1) var(--space-4); border-radius: var(--radius-sm); background: var(--card); border: 1px solid var(--line); color: var(--heading); font-size: var(--size-small); font-weight: 700; text-decoration: none; }
 .chip:hover { background: var(--hover); }
 
-/* Callout: the guide's takeaways. */
-.callout { position: relative; padding: calc(var(--space-4) + 4px) var(--space-4) var(--space-4); border-radius: var(--radius-md); background: var(--card); border: 1px solid var(--line); overflow: hidden; }
-.callout::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent); }
-.callout__title { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tableaurepo-excel); margin-bottom: var(--space-1); }
+/* Callout: the guide's takeaways (card shell and accent bar in section 8). */
+.callout__title { color: var(--label); margin-bottom: var(--space-1); }
 .callout__text { max-width: 80ch; }
 
-.pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); padding-bottom: calc(var(--space-8) + var(--space-4)); }
-.pager__link { display: grid; gap: 2px; padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--card); color: var(--heading); text-decoration: none; font: 700 16px/1.35 var(--font-lato); }
-.pager__link span { font: 700 12px/1.5 var(--font-trebuchet-ms); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tableaurepo-excel); }
-.pager__link:hover { border-color: var(--tableaurepo-excel); background: var(--hover); }
+.pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.pager__link { display: grid; gap: var(--space-1); padding: var(--space-4); color: var(--heading); text-decoration: none; font: 700 var(--size-body)/1.35 var(--font-lato); }
+.pager__label { color: var(--label); }
+.pager__link:hover { background: var(--hover); }
 .pager__link--next { text-align: right; grid-column: 2; }
 
 .profile { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: flex-start; }
 .profile__text { flex: 1 1 320px; min-width: 0; }
-.profile__affiliation { font-weight: 700; color: var(--tableaurepo-excel); }
+.profile__affiliation { font-weight: 700; color: var(--label); }
 .profile__links { margin-top: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.fine-print { margin-top: var(--space-4); font-size: 13px; color: var(--heading); }
+.fine-print { margin-top: var(--space-4); font-size: var(--size-small); color: var(--heading); }
 
 /* 10. Footer --------------------------------------------------------------------------
-   On tableaurepo-ink like the header, with the reversed logo. Text is
-   paper (13.2:1) or sage (11.6:1). */
+   On tableaurepo-ink like the header, with the reversed logo at 40px tall
+   on every screen. Text is paper (13.2:1) or sage (11.6:1). */
 .site-footer { margin-top: var(--space-8); background: var(--tableaurepo-ink); color: var(--tableaurepo-sage); }
 .site-footer__inner { display: grid; gap: var(--space-4) var(--space-8); padding-block: var(--space-8) calc(var(--space-8) + var(--space-4)); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 720px) { .site-footer__inner { grid-template-columns: minmax(0, 1fr) auto; } .site-footer__note { grid-column: 1 / -1; } }
 .site-footer__logo { height: 40px; width: auto; }
-.site-footer__tagline { margin-top: var(--space-2); font-size: 15px; }
+.site-footer__tagline { margin-top: var(--space-2); font-size: var(--size-small); }
 .site-footer__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 @media (min-width: 720px) { .site-footer__links { column-gap: var(--space-8); } }
 .site-footer__links a { color: var(--tableaurepo-paper); font-weight: 700; text-decoration: none; }
 .site-footer__links a:hover { text-decoration: underline; }
-.site-footer__note { padding-top: var(--space-4); font-size: 14px; max-width: 80ch; }
+.site-footer__note { padding-top: var(--space-4); font-size: var(--size-small); max-width: 80ch; }
 
 /* 11. Utilities, small screens, reduced motion, forced colours, print ----------------- */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -557,9 +555,13 @@ img { max-width: 100%; display: block; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
+/* Forced colours (e.g. Windows high contrast) drop backgrounds and
+   shadows: draw the bars, markers and current-page cue in system colours. */
 @media (forced-colors: active) {
-  .mini-chart__bar, .link-card::before, .section-tile::before, .callout::before, .page-header > .container::before { background: CanvasText; }
+  .mini-chart__bar, .link-card::before, .section-tile::before, .callout::before, .page-header > .container::before,
+  .page-header__meta::before, .link-card__preview span::before { background: CanvasText; }
   .menu__icon span { background: ButtonText; }
+  .menu__link[aria-current="page"] { box-shadow: none; text-decoration: underline; }
 }
 
 /* Printing a reading list: no header, menu or dark footer ground, black
@@ -567,10 +569,11 @@ img { max-width: 100%; display: block; }
 @media print {
   :root {
     --surface: #fff; --card: #fff; --line: #ccc; --hover: #fff;
-    --text: #000; --heading: #000; --link: #000;
+    --text: #000; --heading: #000; --link: #000; --label: #000;
   }
   .site-header, .skip-link, .pager, .section__more, .site-footer__links, .site-footer__logo { display: none; }
   .page-header, .hero, .site-footer { background: none; color: #000; }
   .article-card, .quote-card, .link-card, .viz-card, .person-card, .callout { break-inside: avoid; }
+  .button--primary { color: #fff; }
   .article-card__title a::after { content: " (" attr(href) ")"; font-size: 0.8em; font-weight: 400; overflow-wrap: anywhere; }
 }

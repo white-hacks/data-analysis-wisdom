@@ -109,8 +109,10 @@
 
   /* --- Desktop hover with "menu aim" ------------------------------------------
      In this mode (class .menu--aim) CSS shows the panel when the menu has
-     .is-hovered or .is-open, and a fly-out when its item has .is-active;
-     this script sets those classes. */
+     .is-hovered or .is-open, and a fly-out when its item (li.menu__item)
+     has .is-active; this script sets those classes. The links of the
+     visitor's current section carry .is-current instead, set by the
+     template and never changed here. */
 
   /** Recent pointer positions {x, y, t}, oldest first (about 300ms worth). */
   var trail = [];
@@ -214,7 +216,7 @@
   function deactivate(item) {
     item.classList.remove("is-active");
     syncExpandButton(item);
-    item.querySelectorAll(".is-active").forEach(function (el) {
+    item.querySelectorAll(".menu__item.is-active").forEach(function (el) {
       el.classList.remove("is-active");
       syncExpandButton(el);
     });

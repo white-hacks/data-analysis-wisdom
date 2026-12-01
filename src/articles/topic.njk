@@ -1,8 +1,8 @@
 ---
 # /articles/<category>/<subcategory>/ – one page per subcategory (generated
-# by pagination over catalog.topics). Lists every article placed in the
-# topic, then the guide's unnumbered sections, the takeaway, and a few
-# quotes from the topic.
+# by pagination over catalog.topics). Shows the guide's takeaway for the
+# topic, every article placed in it, the guide's unnumbered sections, a
+# few quotes from the topic, and links to the neighbouring topics.
 layout: layouts/base.njk
 pagination:
   data: catalog.topics
@@ -14,8 +14,8 @@ eleventyComputed:
   title: "{{ topic.title | safe }}"
   description: "{{ topic.title | safe }}: {{ topic.placements.count | plural('free Tableau article') }} by experts, each linked to the original. {{ topic.description | safe }}"
 ---
-{% from "macros/components.njk" import pageHeader, articleList, quoteGrid, callout with context %}
-{{ pageHeader(topic.title, topic.description, [{ title: "Articles", url: "/articles/" }, { title: topic.categoryTitle, url: topic.categoryUrl }], topic.placements.count | plural("article")) }}
+{% from "macros/components.njk" import pageHeader, sectionHeading, articleList, quoteGrid, callout with context %}
+{{ pageHeader(topic.title, topic.description, [catalog.sections.articles, { title: topic.categoryTitle, url: topic.categoryUrl }], topic.placements.count | plural("article")) }}
 
 {%- if topic.takeaway %}
 <div class="container section section--tight">
@@ -41,16 +41,14 @@ eleventyComputed:
 
 {%- if topic.quotes.length %}
 <section class="container section">
-  <div class="section__heading">
-    <h2 class="section__title">Short quotes from these articles</h2>
-    <a class="section__more" href="{{ topic.quotesUrl }}#{{ topic.slug }}">All quotes in {{ topic.categoryTitle }}<span aria-hidden="true"> →</span></a>
-  </div>
+  {% call sectionHeading("Short quotes from these articles", topic.quotesUrl ~ "#" ~ topic.slug) %}All quotes in {{ topic.categoryTitle }}{% endcall %}
   {{ quoteGrid(topic.quotes.slice(0, 3)) }}
 </section>
 {%- endif %}
 
-{# Previous / next subcategory within the same category. #}
+{# Previous / next subcategory within the same category. The hidden colon
+   keeps the label and title apart in the link's accessible name. #}
 <nav class="container section pager" aria-label="More topics in {{ topic.categoryTitle }}">
-  {%- if topic.previous %}<a class="pager__link" href="{{ topic.previous.url }}"><span>Previous topic</span>{{ topic.previous.title }}</a>{% else %}<span></span>{% endif %}
-  {%- if topic.next %}<a class="pager__link pager__link--next" href="{{ topic.next.url }}"><span>Next topic</span>{{ topic.next.title }}</a>{% endif %}
+  {%- if topic.previous %}<a class="pager__link" href="{{ topic.previous.url }}"><span class="pager__label">Previous topic</span><span class="visually-hidden">: </span>{{ topic.previous.title }}</a>{% endif %}
+  {%- if topic.next %}<a class="pager__link pager__link--next" href="{{ topic.next.url }}"><span class="pager__label">Next topic</span><span class="visually-hidden">: </span>{{ topic.next.title }}</a>{% endif %}
 </nav>

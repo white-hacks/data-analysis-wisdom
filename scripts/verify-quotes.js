@@ -33,42 +33,14 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { loadContent } = require("../lib/load-content");
-const { request, mapWithConcurrency } = require("../lib/http");
+const { BLOCKED_STATUSES, request, discardBody, mapWithConcurrency } = require("../lib/http");
+const { readOptions } = require("../lib/cli");
 const { htmlToText, quoteAppearsIn } = require("../lib/text");
 
 /**
- * Reads command-line options. Stops with a message when an option is
- * missing its value.
- * Called once by main().
- * @returns {{textDirs: string[], only: Set<string>|null}}
- */
-function parseArgs(argv) {
-  const textDirs = [];
-  let only = null;
-  for (let i = 0; i < argv.length; i++) {
-    const name = argv[i];
-    const value = argv[i + 1];
-    if ((name === "--text-dir" || name === "--only") && (!value || value.startsWith("--"))) {
-      console.error(`verify-quotes: ${name} needs a value`);
-      process.exit(2);
-    }
-    if (name === "--text-dir") textDirs.push(argv[++i]);
-    else if (name === "--only") only = new Set(argv[++i].split(","));
-    else {
-      console.error(`verify-quotes: unknown option ${name}`);
-      process.exit(2);
-    }
-  }
-  return { textDirs, only };
-}
-
-/** Statuses from sites that refuse scripts but work in a browser. */
-const BLOCKED_STATUSES = new Set([401, 403, 429]);
-
-/**
- * Downloads one page and returns its plain text. Called for each source of
- * a quoted article (its URL and any alternates).
- * Called by getArticleTexts().
+ * Downloads one page and returns its plain text. Called by
+ * getArticleTexts() for each source of a quoted article (its URL and any
+ * alternates).
  *
  * @param {string} url
  * @returns {Promise<{text: string|null, gone?: boolean, note?: string}>}
@@ -80,9 +52,14 @@ async function fetchPageText(url) {
   try {
     const response = await request(url, { timeoutMs: 30000 });
     const type = response.headers.get("content-type") || "";
-    if (BLOCKED_STATUSES.has(response.status)) return { text: null, note: `HTTP ${response.status}: the site blocks scripts, check in a browser` };
-    if (!response.ok) return { text: null, gone: true, note: `source unreachable: HTTP ${response.status}` };
-    if (type.includes("pdf")) return { text: null, note: "PDF: check by hand or pass --text-dir" };
+    let result = null;
+    if (BLOCKED_STATUSES.has(response.status)) result = { text: null, note: `HTTP ${response.status}: the site blocks scripts, check in a browser` };
+    else if (!response.ok) result = { text: null, gone: true, note: `source unreachable: HTTP ${response.status}` };
+    else if (type.includes("pdf")) result = { text: null, note: "PDF: check by hand or pass --text-dir" };
+    if (result) {
+      await discardBody(response);
+      return result;
+    }
     return { text: htmlToText(await response.text()) };
   } catch (error) {
     return { text: null, gone: true, note: `source unreachable: ${error.message}` };
@@ -97,21 +74,25 @@ async function fetchPageText(url) {
  *
  * @param {object} article  An entry from articles.yaml.
  * @param {string[]} textDirs
- * @returns {Promise<{text: string|null, gone?: boolean, note?: string}[]>} Main source first.
+ * @returns {Promise<{text: string|null, local?: boolean, gone?: boolean, note?: string}[]>}
+ *   Main source first. `local` marks text read from a --text-dir file.
  */
 async function getArticleTexts(article, textDirs) {
   const local = textDirs.map((dir) => path.join(dir, `${article.id}.txt`)).find((file) => fs.existsSync(file));
-  const main = local ? { text: fs.readFileSync(local, "utf8") } : await fetchPageText(article.url);
+  const main = local ? { text: fs.readFileSync(local, "utf8"), local: true } : await fetchPageText(article.url);
   const alternates = await Promise.all((article.alternates || []).map((alt) => fetchPageText(alt.url)));
   return [main, ...alternates];
 }
 
 /**
- * Decides what to report for one quote, given the texts of its sources.
- * Called by main() for every selected quote.
+ * Decides what to report for one quote, given the texts of its sources:
+ * "found" in any source; "missing" when the main source is gone or the
+ * text is readable but the quote isn't in it; "unchecked" when nothing
+ * could be read or a downloaded page is too short to judge. Called by
+ * main() for every selected quote, and by the tests.
  *
  * @param {string} quoteText
- * @param {{text: string|null, gone?: boolean, note?: string}[]} sources  Main source first.
+ * @param {{text: string|null, local?: boolean, gone?: boolean, note?: string}[]} sources  Main source first.
  * @returns {{status: "found"|"missing"|"unchecked", note?: string}}
  */
 function judgeQuote(quoteText, sources) {
@@ -121,19 +102,26 @@ function judgeQuote(quoteText, sources) {
   const readable = sources.filter((source) => source.text);
   if (!readable.length) return { status: "unchecked", note: main.note };
   // Single-page apps send an almost empty HTML shell and draw the article
-  // with JavaScript, so a short page may simply not contain the text yet.
-  if (readable.every((source) => source.text.length < 1500)) {
+  // with JavaScript, so a short downloaded page may simply not contain the
+  // text yet. A --text-dir file is the article as a person saved it: trust it.
+  if (readable.every((source) => !source.local && source.text.length < 1500)) {
     return { status: "unchecked", note: "page may be drawn by JavaScript: check by hand or pass --text-dir" };
   }
   return { status: "missing", note: "not found in the source" };
 }
 
-/** Entry point. */
+/** Command-line options (see OPTIONS above). */
+const OPTION_SPEC = { "--text-dir": "paths", "--only": "list" };
+
+/** Entry point: checks the selected quotes and prints a report. Stops before any request on a bad option. */
 async function main() {
-  const { textDirs, only } = parseArgs(process.argv.slice(2));
   const { quotes, articles } = loadContent();
   const articlesById = new Map(articles.map((a) => [a.id, a]));
-  const selected = quotes.filter((q) => !only || only.has(q.article));
+  const { "text-dir": textDirs, only } = readOptions("verify-quotes", OPTION_SPEC, ({ only: wanted }) => {
+    const unknown = (wanted || []).filter((id) => !articlesById.has(id));
+    if (unknown.length) return `unknown article id(s): ${unknown.join(", ")} (see content/articles.yaml)`;
+  });
+  const selected = quotes.filter((q) => !only || only.includes(q.article));
 
   // Download each source article once, even if it has several quotes.
   const neededIds = [...new Set(selected.map((q) => q.article))];

@@ -14,7 +14,7 @@ eleventyComputed:
   description: "{{ category.title | safe }}: {{ category.articleCount | plural('free Tableau article') }} by experts, each linked to the original. {{ category.description | safe }}"
 ---
 {% from "macros/components.njk" import pageHeader, linkCard, articleList, quoteGrid with context %}
-{{ pageHeader(category.title, category.description, [{ title: "Articles", url: "/articles/" }], (((category.topics | length) ~ " topics · ") if category.topics.length else "") ~ category.articleCount ~ " articles") }}
+{{ pageHeader(category.title, category.description, [catalog.sections.articles], category.countsLabel) }}
 
 <section class="container section">
   {%- if category.topics.length %}
@@ -31,7 +31,7 @@ eleventyComputed:
 
 {%- if not category.topics.length and category.quotes.length %}
 <section class="container section">
-  <h2 class="section__title">Short quotes</h2>
+  <h2 class="section__title">{{ catalog.sections.quotes.title }}</h2>
   {{ quoteGrid(category.quotes) }}
 </section>
 {%- endif %}

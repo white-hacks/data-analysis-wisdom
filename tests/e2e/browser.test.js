@@ -5,7 +5,8 @@
  * the BUILT site in _site/.
  *
  * Run with:   npm run build && npm run test:e2e
- * In CI the workflow installs Chromium first (npx playwright install chromium).
+ * Chromium must be installed once: npx playwright install chromium (CI runs
+ * npx playwright install --with-deps chromium).
  *
  * The tests are hermetic: a tiny local web server serves _site/, and every
  * request to another host (Google Fonts, Tableau Public thumbnails) is
@@ -18,24 +19,28 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
+const { SITE_DIR, listHtmlFiles, urlPathFor, fileForUrlPath } = require("../../lib/site-files");
 
-const SITE_DIR = path.join(__dirname, "..", "..", "_site");
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".xml": "application/xml", ".txt": "text/plain" };
 
 /** Widths covering small phones up to wide desktops. */
 const WIDTHS = [320, 390, 768, 1024, 1440];
 
 /**
- * Starts a static file server for _site/ on a free port, serving folders as
- * index.html and unknown paths as 404.html (like GitHub Pages).
+ * Starts a static file server for _site/ on a free port, finding files the
+ * way GitHub Pages does (lib/site-files.js) and answering unknown paths
+ * with 404.html. Called once, before the tests.
  * @returns {Promise<{server: http.Server, base: string}>}
  */
 function startServer() {
   const server = http.createServer((req, res) => {
-    const urlPath = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    let file = path.join(SITE_DIR, urlPath);
-    if (urlPath.endsWith("/")) file = path.join(file, "index.html");
-    if (!file.startsWith(SITE_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    let file = null;
+    try {
+      file = fileForUrlPath(SITE_DIR, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    } catch {
+      // A malformed %-escape finds nothing.
+    }
+    if (!file) {
       res.writeHead(404, { "Content-Type": TYPES[".html"] });
       res.end(fs.readFileSync(path.join(SITE_DIR, "404.html")));
       return;
@@ -47,21 +52,20 @@ function startServer() {
 }
 
 /**
- * Lists every page of the built site as a URL path ("/articles/", …).
+ * Lists every page of the built site as a URL path ("/articles/", …),
+ * leaving out 404.html. Called by tests that visit every page.
  * @returns {string[]}
  */
 function allPagePaths() {
-  const walk = (dir) =>
-    fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-      const full = path.join(dir, e.name);
-      return e.isDirectory() ? walk(full) : e.name === "index.html" ? [full] : [];
-    });
-  return walk(SITE_DIR).map((file) => "/" + path.relative(SITE_DIR, path.dirname(file)).split(path.sep).join("/") + "/").map((p) => p.replace("//", "/"));
+  return listHtmlFiles(SITE_DIR)
+    .map((file) => urlPathFor(SITE_DIR, file))
+    .filter((urlPath) => urlPath.endsWith("/"));
 }
 
 /**
  * Opens a browser context that blocks external requests and records
- * JavaScript errors and console errors for the given page.
+ * JavaScript errors and console errors for the given page. Called at the
+ * start of each test; close the context at its end.
  * @returns {Promise<{context: import("playwright").BrowserContext, page: import("playwright").Page, errors: string[]}>}
  */
 async function openPage(browser, options = {}) {
@@ -80,7 +84,7 @@ async function openPage(browser, options = {}) {
   return { context, page, errors };
 }
 
-/** Reads whether the menu panel is currently shown to the user. */
+/** Reads whether the menu panel is currently shown to the user. Called by the menu tests. */
 function panelIsVisible(page) {
   return page.locator("#menu-panel").isVisible();
 }
@@ -153,7 +157,9 @@ test("header: the design system's logo, on the dark ground, links to the home pa
  * (4.5:1, or 3:1 for large text). Runs in the page.
  */
 function lowContrastText() {
+  /** "rgb(31, 44, 40)" → [31, 44, 40]. */
   const parse = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+  /** WCAG relative luminance of an [r, g, b] colour. */
   const lum = ([r, g, b]) => {
     const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
@@ -248,6 +254,7 @@ test("desktop: the Visualizations and Short quotes entries list their sub-pages"
 /**
  * Moves the mouse in a straight line from the centre of one element to the
  * centre of another in `steps` steps of about 16ms, like a real pointer.
+ * Called by the menu-aim tests.
  */
 async function glide(page, fromLocator, toLocator, steps) {
   const a = await fromLocator.boundingBox();
@@ -263,6 +270,7 @@ async function glide(page, fromLocator, toLocator, steps) {
 test("desktop: moving diagonally to a fly-out never lets a neighbour take over (menu aim)", async () => {
   const { context, page, errors } = await openPage(browser, { viewport: { width: 1280, height: 800 } });
   await page.goto(base + "/");
+  /** The top-level menu entry named `name`. */
   const level1 = (name) => page.locator(".menu__list--level-1 > .menu__item", { hasText: name }).first();
   const cases = [
     ["Visualizations", "Jonathan Drummey", 8],
@@ -479,6 +487,7 @@ test("phones: the Menu button keeps its name, and the header stays put when the 
   await page.evaluate(() => window.scrollTo(0, 1500));
   // Tap by coordinates: locator.tap() would scroll the page first.
   const button = await page.locator(".menu__trigger").boundingBox();
+  /** Taps the centre of the Menu button. */
   const tapButton = () => page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
   await tapButton();
   await page.locator("#menu-panel").waitFor({ state: "visible" });
@@ -521,13 +530,28 @@ test("vizzes without a Tableau Public preview get a titled tile instead of a bla
   await context.close();
 });
 
-test("printing drops the header and uses dark text even in dark mode", async () => {
-  const { context, page } = await openPage(browser, { viewport: { width: 1024, height: 900 }, colorScheme: "dark" });
-  await page.goto(base + "/articles/data-manipulation/lod-expressions/");
-  await page.emulateMedia({ media: "print", colorScheme: "dark" });
+test("printing drops the header and dark footer ground, and prints black text", async () => {
+  const { context, page } = await openPage(browser, { viewport: { width: 1024, height: 900 } });
+  await page.goto(base + "/articles/data-manipulation/table-calculations/"); // has a takeaway box
+  await page.emulateMedia({ media: "print" });
   assert.equal(await page.locator(".site-header").isVisible(), false);
-  const color = await page.locator("h1").evaluate((el) => getComputedStyle(el).color);
-  assert.equal(color, "rgb(0, 0, 0)");
+  for (const selector of ["h1", ".callout__title", ".site-footer__note"]) {
+    assert.equal(await page.locator(selector).first().evaluate((el) => getComputedStyle(el).color), "rgb(0, 0, 0)", selector);
+  }
+  assert.equal(await page.locator(".site-footer").evaluate((el) => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
+  await context.close();
+});
+
+test("desktop: the current section stays highlighted after hovering other entries", async () => {
+  const { context, page } = await openPage(browser, { viewport: { width: 1280, height: 900 } });
+  await page.goto(base + "/articles/data-manipulation/maps/");
+  await page.hover(".menu__trigger");
+  const articles = page.locator(".menu__list--level-1 > .menu__item", { hasText: "Articles" }).first().locator(":scope > .menu__link");
+  for (const entry of ["Visualizations", "Home", "Articles", "Short quotes"]) {
+    await page.locator(".menu__list--level-1 > .menu__item", { hasText: entry }).first().locator(":scope > .menu__link").hover();
+  }
+  assert.match(await articles.getAttribute("class"), /\bis-current\b/);
+  assert.equal(await page.locator('#menu-panel a[aria-current="page"]').count(), 1);
   await context.close();
 });
 

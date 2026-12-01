@@ -36,17 +36,19 @@
   <meta property="og:image" content="{{ '/assets/img/og-card.png' | absoluteUrl(site.url) }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Tableau Repository: Tableau data visualization tips &amp; principles">
+  <meta property="og:image:alt" content="{{ site.name }}: {{ site.tagline }}">
   <meta name="twitter:card" content="summary_large_image">
+  {#- The browser bar matches the header: tableaurepo-ink (main.css). #}
   <meta name="theme-color" content="#1f2c28">
   <link rel="icon" href="/assets/img/logo/tableau-repository-mark-light-bg.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  {#- Lato is the design system's heading face and the only web font: Tahoma
-      (titles) and Trebuchet MS (text) are system fonts. It loads without
-      holding up the first paint (headings show in the fallback until it
-      arrives); <noscript> covers browsers without JavaScript. #}
-  {%- set fontsUrl = "https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" %}
+  {#- Lato (bold for headings, italic for quotes) is the design system's
+      heading face and the only web font: Tahoma (titles) and Trebuchet MS
+      (text) are system fonts. It loads without holding up the first paint
+      (headings show in the fallback until it arrives); <noscript> covers
+      browsers without JavaScript. #}
+  {%- set fontsUrl = "https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,700;1,400&display=swap" %}
   <link rel="stylesheet" href="{{ fontsUrl }}" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="{{ fontsUrl }}"></noscript>
   <link rel="stylesheet" href="/assets/css/main.css">

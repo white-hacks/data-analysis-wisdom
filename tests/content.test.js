@@ -103,10 +103,12 @@ test("Playfair originals are listed as alternates instead of duplicate cards", (
 });
 
 test("no article card is shown twice on the same page", () => {
-  for (const topic of catalog.topics) {
-    const items = [...topic.placements.main, ...topic.placements.sections.flatMap((s) => s.items)];
+  // Every topic page, and the category pages that list articles directly.
+  const pages = [...catalog.topics, ...catalog.categories.filter((c) => !c.topics.length).map((c) => ({ key: c.slug, placements: c.placements }))];
+  for (const page of pages) {
+    const items = [...page.placements.main, ...page.placements.sections.flatMap((s) => s.items)];
     const ids = items.map((item) => item.article.id);
-    assert.equal(new Set(ids).size, ids.length, `duplicate card on ${topic.key}`);
+    assert.equal(new Set(ids).size, ids.length, `duplicate card on ${page.key}`);
   }
 });
 

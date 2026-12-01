@@ -2,16 +2,17 @@
  * tests/helpers.test.js
  * ----------------------------------------------------------------------------
  * Unit tests for the small pure helpers: text matching, catalog building on
- * a tiny hand-made dataset, validation messages and template filters.
+ * a tiny hand-made dataset, validation messages, template filters and
+ * Tableau Public addresses.
  */
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { quoteAppearsIn, stripEllipses, htmlToText } = require("../lib/text");
-const { buildCatalog, collectPlacements } = require("../lib/catalog");
+const { buildCatalog, collectPlacements, topicKey, SECTIONS } = require("../lib/catalog");
 const { validateContent, isValidDate } = require("../lib/validate");
 const { readableDate, compactNumber, hostname, smartQuotes, isWithin, plural } = require("../lib/filters");
-const { profileNameFromUrl, profileApiUrl, workbooksApiUrl, thumbnailUrl } = require("../lib/tableau-public");
+const { profileNameFromUrl, profileApiUrl, workbooksApiUrl, vizUrl, thumbnailUrl } = require("../lib/tableau-public");
 
 test("quoteAppearsIn tolerates curly quotes, dashes and line breaks", () => {
   const source = "Tap into your audience’s schemas —\n and you improve their   experience.";
@@ -123,6 +124,47 @@ test("validateContent reports empty list entries instead of crashing", () => {
   assert.ok(errors.some((e) => e.includes("empty placement")));
 });
 
+test("validateContent reports malformed category lists instead of crashing", () => {
+  const content = tinyContent();
+  content.categories[0].subcategories[0].sections = "deep";
+  content.categories.push({ slug: "odd", title: "Odd", subcategories: "p" }, { slug: "gap", title: "Gap", subcategories: [null] });
+  const { errors } = validateContent(content);
+  assert.ok(errors.some((e) => e.includes('"basics/pills" sections: expected a list')), errors.join("\n"));
+  assert.ok(errors.some((e) => e.includes('"odd" subcategories: expected a list')), errors.join("\n"));
+  assert.ok(errors.some((e) => e.includes('"gap" subcategories: entry #1 is empty')), errors.join("\n"));
+});
+
+test("validateContent stops an article showing twice on one page, and quotes filed on a parent category", () => {
+  const content = tinyContent();
+  content.articles[1].placements.push({ topic: "misc" });
+  content.articles[0].placements.push({ topic: "basics/pills", section: "deep" });
+  content.quotes.push({ text: "x", author: "Ann", article: "a1", topic: "basics" });
+  const { errors } = validateContent(content);
+  assert.ok(errors.some((e) => e.includes('"a2" is placed on "misc" more than once')), errors.join("\n"));
+  assert.ok(errors.some((e) => e.includes('"a1" is placed on "basics/pills" more than once (section "deep")')), errors.join("\n"));
+  assert.ok(errors.some((e) => e.includes('uses topic "basics", which has subcategories')), errors.join("\n"));
+  // The main list + one section on the same page stays allowed (tinyContent's a1).
+  assert.deepEqual(validateContent(tinyContent()).errors, []);
+});
+
+test("collectPlacements never shows an article twice, even with unvalidated data", () => {
+  const { articles } = tinyContent();
+  articles[1].placements = [{ topic: "misc" }, { topic: "misc" }];
+  const result = collectPlacements(articles, "misc");
+  assert.deepEqual(result.main.map((item) => item.article.id), ["a2"]);
+  assert.equal(result.count, 1);
+});
+
+test("the catalog is the one source of section titles, addresses and topic keys", () => {
+  const catalog = buildCatalog(tinyContent());
+  assert.deepEqual(catalog.navigation.map((n) => [n.title, n.url]), Object.values(SECTIONS).map((s) => [s.title, s.url]));
+  assert.equal(topicKey("basics", "pills"), "basics/pills");
+  assert.equal(topicKey("misc"), "misc");
+  assert.equal(catalog.categories[0].countsLabel, "1 topic · 2 articles");
+  assert.equal(catalog.categories[1].countsLabel, "1 article");
+  assert.deepEqual(catalog.people[0].articleItems, [{ article: catalog.people[0].articles[0], note: null }]);
+});
+
 test("validateContent reports broken references", () => {
   const content = tinyContent();
   content.articles[0].placements.push({ topic: "basics/nope" });
@@ -153,6 +195,8 @@ test("menu and count filters", () => {
   assert.equal(isWithin("/", "/"), true);
   assert.equal(plural(1, "article"), "1 article");
   assert.equal(plural(3, "quote"), "3 quotes");
+  assert.equal(plural(1, "viz", "vizzes"), "1 viz");
+  assert.equal(plural(12, "viz", "vizzes"), "12 vizzes");
 });
 
 test("Tableau Public URLs are read and built in one place", () => {
@@ -162,5 +206,6 @@ test("Tableau Public URLs are read and built in one place", () => {
   assert.equal(profileNameFromUrl(undefined), null);
   assert.equal(profileApiUrl("andy.kriebel"), "https://public.tableau.com/profile/api/andy.kriebel");
   assert.match(workbooksApiUrl("a b", 50, 50), /profileName=a%20b&start=50&count=50/);
+  assert.equal(vizUrl("a#b", "W", "V"), "https://public.tableau.com/app/profile/a%23b/viz/W/V");
   assert.equal(thumbnailUrl("TheTableauChartCatalog", "TableauChartExamples"), "https://public.tableau.com/static/images/Th/TheTableauChartCatalog/TableauChartExamples/4_3.png");
 });

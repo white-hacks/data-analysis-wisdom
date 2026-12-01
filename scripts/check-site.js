@@ -11,7 +11,8 @@
  *
  * WHAT IT CHECKS, on every HTML page
  *   - internal links point to a page that exists, and "#anchors" to an id
- *     that exists on that page;
+ *     that exists on that page; images, stylesheets, icons and scripts
+ *     point to files that exist;
  *   - the page has a <title>, a meta description and exactly one <h1>;
  *   - no id is used twice; every <img> has an alt attribute;
  *   - links that open a new tab carry rel="noopener";
@@ -23,54 +24,7 @@
  */
 
 const fs = require("node:fs");
-const path = require("node:path");
-
-/** The built site checked by default. Tests pass their own folder. */
-const DEFAULT_SITE_DIR = path.join(__dirname, "..", "_site");
-
-/**
- * Lists every .html file under a folder, recursively.
- * Called by checkSite() to find the pages to check.
- * @param {string} dir
- * @returns {string[]} Absolute file paths.
- */
-function listHtmlFiles(dir) {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) return listHtmlFiles(full);
-    return entry.name.endsWith(".html") ? [full] : [];
-  });
-}
-
-/**
- * Converts a file path in the site folder to the URL path it is served at
- * ("_site/articles/index.html" → "/articles/").
- * Called by checkPage() to name the page in problem reports.
- * @param {string} siteDir
- * @param {string} file
- * @returns {string}
- */
-function urlPathFor(siteDir, file) {
-  const relative = "/" + path.relative(siteDir, file).split(path.sep).join("/");
-  return relative.endsWith("/index.html") ? relative.slice(0, -"index.html".length) : relative;
-}
-
-/**
- * Finds the file that serves a URL path, mirroring how GitHub Pages serves
- * folders ("/articles/" → "_site/articles/index.html"). Throws URIError for
- * a malformed %-escape; checkPage() reports that as a problem.
- * Called by checkPage() for every internal link.
- * @param {string} siteDir
- * @param {string} urlPath
- * @returns {string|null}
- */
-function fileForUrlPath(siteDir, urlPath) {
-  const clean = decodeURIComponent(urlPath.split("?")[0]);
-  const candidates = clean.endsWith("/")
-    ? [path.join(siteDir, clean, "index.html")]
-    : [path.join(siteDir, clean), path.join(siteDir, clean, "index.html"), path.join(siteDir, `${clean}.html`)];
-  return candidates.find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile()) || null;
-}
+const { SITE_DIR, listHtmlFiles, urlPathFor, fileForUrlPath } = require("../lib/site-files");
 
 /**
  * Reads one attribute from a tag's source ('<a href="/x/">' → "/x/"),
@@ -88,7 +42,8 @@ function attributeOf(tagSource, attribute) {
 /**
  * Collects the values of one attribute for every matching tag.
  * Deliberately simple: the site's own HTML is regular and generated.
- * Called for ids (duplicate and #anchor checks).
+ * Called for ids (duplicate and #anchor checks) and for the attributes
+ * searched for template leftovers.
  * @param {string} html
  * @param {string} tag
  * @param {string} attribute
@@ -117,6 +72,38 @@ function visibleText(html) {
     .replace(/<[^>]+>/g, " ");
 }
 
+/** References to files outside the site, checked by `npm run check:links` instead. */
+const EXTERNAL = /^(https?:|mailto:|tel:|data:|\/\/)/i;
+
+/**
+ * Checks one internal reference (a link, image, stylesheet or script) from a
+ * page: the file must exist and, for links with a "#fragment", the id must
+ * exist on the target page. Called by checkPage() for every reference;
+ * external ones are skipped.
+ *
+ * @param {object} context  { siteDir, file, where, idsByFile } for the page.
+ * @param {string} ref      The attribute's value.
+ * @param {string} kind     "link", "image", "stylesheet"… (used in messages).
+ * @returns {string|null} A problem, or null.
+ */
+function checkReference({ siteDir, file, where, idsByFile }, ref, kind) {
+  if (!ref || EXTERNAL.test(ref)) return null;
+  try {
+    // Resolve relative to the current page, as a browser would.
+    const resolved = new URL(ref, `https://site.local${where}`);
+    const pathname = decodeURIComponent(resolved.pathname);
+    const target = pathname === where || ref.startsWith("#") ? file : fileForUrlPath(siteDir, pathname);
+    if (!target) return `${where}: broken internal ${kind} ${ref}`;
+    const fragment = decodeURIComponent(resolved.hash.slice(1));
+    if (fragment && target.endsWith(".html") && !(idsByFile.get(target) || new Set()).has(fragment)) {
+      return `${where}: ${kind} ${ref} points to a missing anchor`;
+    }
+    return null;
+  } catch {
+    return `${where}: malformed URL ${ref}`;
+  }
+}
+
 /**
  * Runs every check on one page. Called by checkSite() for each HTML file.
  * @param {string} siteDir
@@ -127,22 +114,20 @@ function visibleText(html) {
 function checkPage(siteDir, file, idsByFile) {
   const html = fs.readFileSync(file, "utf8");
   const where = urlPathFor(siteDir, file);
+  const context = { siteDir, file, where, idsByFile };
   const problems = [];
+  /** Records a problem returned by a check, if any. */
+  const note = (problem) => problem && problems.push(problem);
 
   if (!/<title>[^<]+<\/title>/i.test(html)) problems.push(`${where}: missing <title>`);
   if (!/<meta name="description" content="[^"]+"/i.test(html)) problems.push(`${where}: missing meta description`);
   const h1Count = (html.match(/<h1\b/gi) || []).length;
   if (h1Count !== 1) problems.push(`${where}: has ${h1Count} <h1> elements (expected 1)`);
 
-  const ids = attributeValues(html, "[a-z0-9]+", "id");
   const seen = new Set();
-  for (const id of ids) {
+  for (const id of attributeValues(html, "[a-z0-9]+", "id")) {
     if (seen.has(id)) problems.push(`${where}: duplicate id "${id}"`);
     seen.add(id);
-  }
-
-  for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
-    if (!/\salt="/i.test(match[0])) problems.push(`${where}: <img> without alt attribute`);
   }
 
   for (const match of html.matchAll(/<a\b[^>]*>/gi)) {
@@ -151,26 +136,15 @@ function checkPage(siteDir, file, idsByFile) {
     if (href === undefined) continue;
     const rel = attributeOf(tag, "rel") || "";
     if (attributeOf(tag, "target") === "_blank" && !/\bnoopener\b/i.test(rel)) problems.push(`${where}: new-tab link without rel="noopener": ${href}`);
-    // External links (including protocol-relative "//host/…") are checked
-    // by `npm run check:links`, not here.
-    if (!href || /^(https?:|mailto:|tel:|\/\/)/i.test(href)) continue;
-
-    // Internal link: resolve relative to the current page.
-    try {
-      const resolved = new URL(href, `https://site.local${where}`);
-      const target = resolved.pathname === where || href.startsWith("#") ? file : fileForUrlPath(siteDir, resolved.pathname);
-      if (!target) {
-        problems.push(`${where}: broken internal link ${href}`);
-        continue;
-      }
-      const fragment = decodeURIComponent(resolved.hash.slice(1));
-      if (fragment && target.endsWith(".html") && !(idsByFile.get(target) || new Set()).has(fragment)) {
-        problems.push(`${where}: link ${href} points to a missing anchor`);
-      }
-    } catch {
-      problems.push(`${where}: malformed URL ${href}`);
-    }
+    note(checkReference(context, href, "link"));
   }
+  for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
+    // alt="" is right for decorative images; only a missing alt is wrong.
+    if (attributeOf(match[0], "alt") === undefined) problems.push(`${where}: <img> without alt attribute`);
+    note(checkReference(context, attributeOf(match[0], "src"), "image"));
+  }
+  for (const match of html.matchAll(/<link\b[^>]*>/gi)) note(checkReference(context, attributeOf(match[0], "href"), `<link rel="${attributeOf(match[0], "rel") || ""}">`));
+  for (const match of html.matchAll(/<script\b[^>]*>/gi)) note(checkReference(context, attributeOf(match[0], "src"), "script"));
 
   // Template leftovers, in the text and in attributes people see or hear.
   const attributeText = ["alt", "title", "aria-label", "content"].flatMap((name) => attributeValues(html, "[a-z0-9]+", name));
@@ -189,7 +163,7 @@ function checkPage(siteDir, file, idsByFile) {
  * @param {string} [siteDir]
  * @returns {{pages: number, problems: string[]}}
  */
-function checkSite(siteDir = DEFAULT_SITE_DIR) {
+function checkSite(siteDir = SITE_DIR) {
   const files = listHtmlFiles(siteDir);
   const idsByFile = new Map(files.map((file) => [file, new Set(attributeValues(fs.readFileSync(file, "utf8"), "[a-z0-9]+", "id"))]));
   return { pages: files.length, problems: files.flatMap((file) => checkPage(siteDir, file, idsByFile)) };
@@ -197,7 +171,7 @@ function checkSite(siteDir = DEFAULT_SITE_DIR) {
 
 /** Entry point when run from the command line. */
 function main() {
-  if (!fs.existsSync(DEFAULT_SITE_DIR)) {
+  if (!fs.existsSync(SITE_DIR)) {
     console.error("No _site/ folder: run `npm run build` first.");
     process.exitCode = 1;
     return;

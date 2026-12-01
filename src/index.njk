@@ -1,10 +1,13 @@
 ---
 # Home page: states what the site is about and points to the three sections.
 layout: layouts/base.njk
+permalink: "{{ catalog.urls.home() }}"
 ---
+{% from "macros/components.njk" import sectionTile with context %}
 {%- set stats = catalog.stats -%}
-{%- set maxCount = 0 -%}
-{%- for category in catalog.categories %}{% if category.articleCount > maxCount %}{% set maxCount = category.articleCount %}{% endif %}{% endfor -%}
+{#- Categories by article count, largest first; the first sets the chart's scale. #}
+{%- set byCount = catalog.categories | sort(true, false, "articleCount") -%}
+{%- set maxCount = (byCount | first).articleCount -%}
 <section class="hero">
   <div class="container hero__inner">
     <div class="hero__text">
@@ -22,13 +25,13 @@ layout: layouts/base.njk
     <figure class="mini-chart" aria-labelledby="mini-chart-title">
       <figcaption id="mini-chart-title" class="mini-chart__title">Articles by category</figcaption>
       <ol class="mini-chart__rows">
-        {%- for category in catalog.categories | sort(true, false, "articleCount") %}
+        {%- for category in byCount %}
         <li>
-          <a class="mini-chart__row" href="{{ category.url }}" title="{{ category.title }}: {{ category.articleCount }} articles">
-            <span class="mini-chart__label">{{ category.title }}</span>
+          <a class="mini-chart__row" href="{{ category.url }}">
+            <span class="mini-chart__label">{{ category.title }}<span class="visually-hidden">: {{ category.articleCount | plural("article") }}</span></span>
             <span class="mini-chart__track">
               <span class="mini-chart__bar" style="--value: {{ (category.articleCount / maxCount * 100) | round(1) }}%"></span>
-              <span class="mini-chart__value">{{ category.articleCount }}</span>
+              <span class="mini-chart__value" aria-hidden="true">{{ category.articleCount }}</span>
             </span>
           </a>
         </li>
@@ -38,22 +41,13 @@ layout: layouts/base.njk
   </div>
 </section>
 
-<section class="container section" aria-label="Sections">
+<section class="container section">
   <div class="card-grid card-grid--sections">
-    <div class="section-tile" data-accent="excel">
-      <span class="section-tile__count">{{ stats.articles }}</span>
-      <a class="section-tile__title" href="/articles/">Articles</a>
-      <span class="section-tile__text">Hand-picked reading in {{ catalog.categories | length }} categories and {{ stats.topics }} topics, from data cleaning to landing a consultancy job.</span>
-    </div>
-    <div class="section-tile" data-accent="tableau">
-      <span class="section-tile__count">{{ stats.vizzes }}</span>
-      <a class="section-tile__title" href="/visualizations/">Visualizations</a>
-      <span class="section-tile__text">Standout Tableau Public work from {{ stats.people }} experts, with a link to each author's full profile.</span>
-    </div>
-    <div class="section-tile" data-accent="bronze">
-      <span class="section-tile__count">{{ stats.quotes }}</span>
-      <a class="section-tile__title" href="/quotes/">Short quotes</a>
-      <span class="section-tile__text">Memorable lines from the articles, word for word, arranged by the same categories.</span>
-    </div>
+    {{ sectionTile(stats.articles, catalog.sections.articles.title, catalog.sections.articles.url,
+      "Hand-picked reading in " ~ (catalog.categories | length) ~ " categories and " ~ stats.topics ~ " topics, from data cleaning to landing a consultancy job.", "excel") }}
+    {{ sectionTile(stats.vizzes, catalog.sections.visualizations.title, catalog.sections.visualizations.url,
+      "Standout Tableau Public work from " ~ stats.people ~ " experts, with a link to each author's full profile.", "tableau") }}
+    {{ sectionTile(stats.quotes, catalog.sections.quotes.title, catalog.sections.quotes.url,
+      "Memorable lines from the articles, word for word, arranged by the same categories.", "bronze") }}
   </div>
 </section>

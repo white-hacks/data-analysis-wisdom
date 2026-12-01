@@ -6,6 +6,7 @@
   Hovering an entry that has sub-pages opens a fly-out listing those
   sub-pages (Articles → categories → subcategories).
 
+  Included once, by partials/header.njk.
   Data: catalog.navigation, built by buildNavigation() in lib/catalog.js.
   Behaviour (src/assets/js/menu.js, styles under "Menu" in main.css):
     - Desktop (mouse): hovering opens the panel and fly-outs; without
@@ -30,20 +31,20 @@
       {%- for item in catalog.navigation %}
       {%- set hasChildren = item.children | length -%}
       <li class="menu__item{% if hasChildren %} menu__item--parent{% endif %}{% if currentUrl | isWithin(item.url) and hasChildren %} is-expanded{% endif %}">
-        <a class="menu__link{% if currentUrl | isWithin(item.url) %} is-active{% endif %}" href="{{ item.url }}"{% if currentUrl == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>
+        <a class="menu__link{% if currentUrl | isWithin(item.url) %} is-current{% endif %}" href="{{ item.url }}"{% if currentUrl == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>
         {%- if hasChildren %}
         <button class="menu__expand" type="button" aria-expanded="{{ 'true' if currentUrl | isWithin(item.url) else 'false' }}" aria-label="Show the {{ item.title }} pages"></button>
         <ul class="menu__list menu__list--level-2">
           {%- for child in item.children %}
           {%- set childHasChildren = child.children | length -%}
           <li class="menu__item{% if childHasChildren %} menu__item--parent{% endif %}{% if currentUrl | isWithin(child.url) and childHasChildren %} is-expanded{% endif %}">
-            <a class="menu__link{% if currentUrl | isWithin(child.url) %} is-active{% endif %}" href="{{ child.url }}"{% if currentUrl == child.url %} aria-current="page"{% endif %}>{{ child.title }}</a>
+            <a class="menu__link{% if currentUrl | isWithin(child.url) %} is-current{% endif %}" href="{{ child.url }}"{% if currentUrl == child.url %} aria-current="page"{% endif %}>{{ child.title }}</a>
             {%- if childHasChildren %}
             <button class="menu__expand" type="button" aria-expanded="{{ 'true' if currentUrl | isWithin(child.url) else 'false' }}" aria-label="Show the {{ child.title }} pages"></button>
             <ul class="menu__list menu__list--level-3">
               {%- for grandchild in child.children %}
               <li class="menu__item">
-                <a class="menu__link{% if currentUrl == grandchild.url %} is-active{% endif %}" href="{{ grandchild.url }}"{% if currentUrl == grandchild.url %} aria-current="page"{% endif %}>{{ grandchild.title }}</a>
+                <a class="menu__link{% if currentUrl == grandchild.url %} is-current{% endif %}" href="{{ grandchild.url }}"{% if currentUrl == grandchild.url %} aria-current="page"{% endif %}>{{ grandchild.title }}</a>
               </li>
               {%- endfor %}
             </ul>
