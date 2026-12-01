@@ -1,4 +1,4 @@
-# The Tableau Repo
+# The Tableau Repository
 
 **[thetableaurepo.com](https://thetableaurepo.com)**: Tableau data visualization tips & principles.
 
@@ -56,7 +56,7 @@ src/                  ← the website templates (Eleventy + Nunjucks)
   articles/             articles index, category pages, subcategory pages
   quotes/               quotes index and category pages
   visualizations/       authors index and author pages
-  assets/               CSS, JavaScript (menu.js) and the favicon
+  assets/               CSS, JavaScript (menu.js), the logo files (img/logo/) and the share image
 tests/                ← automated checks: unit tests (`npm test`)
   e2e/                  browser tests (`npm run test:e2e`)
 eleventy.config.js    ← build settings and template filters
@@ -139,12 +139,17 @@ One-time setup:
 
 ## Design notes
 
+The look follows **The Tableau Repo design system** (a Design System artifact on claude.ai: its README, `tokens.json` and logo files). `src/assets/css/main.css` starts with its tokens and says which role each one plays; change colours, type, spacing or corners there, not in individual rules.
+
+- **Logo**: the design system's files, copied unchanged into `src/assets/img/logo/` (the wordmark is outlined, so never retype it). The header and footer sit on the very dark green `tableaurepo-ink` and use the reversed lockup (`…-horizontal-dark-bg.svg`), 44px tall (40px on phones) with 16px of clear space; the logo links to the home page. The favicon is the mark alone (`…-mark-light-bg.svg`).
+- **Colour**: seven colours that recall Tableau (blue `tableaurepo-tableau1`, used for headings and navigation) and Excel (green `tableaurepo-excel`, used for links and buttons), on a warm off-white page (`tableaurepo-paper`) with white cards and pale-green hairlines (`tableaurepo-sage`). Each section has one accent for its bars and marks: green for Articles, blue for Visualizations, bronze (`tableaurepo-optional`) for Short quotes. Bronze is never used for text (3.8:1). Every text colour passes WCAG AA on its background.
+- **Type**: Tahoma for page titles (`tr-title`, 32px bold), Trebuchet MS for the home page subtitle (`tr-subtitle`) and body text (`tr-text`, 16px), Lato for headings (`tr-heading`, 21px) and quotes. Lato is loaded from Google Fonts; Tahoma and Trebuchet MS are system fonts, so devices without them (Android, Linux) show their standard sans-serif. Body text uses a 1.5 line height rather than the design system's 1.08, which is too tight for paragraphs.
+- **Spacing and corners**: 4, 8, 16 and 32px; 4px corners on tags and chart bars, 8px on buttons and cards, 14px on large panels.
+- **Light only**: the design system defines no dark theme, so the site no longer switches to dark mode.
 - **Menu**: hidden behind the *Menu* button. On a desktop, hovering it reveals Home, Articles, Visualizations and Short quotes, and hovering an entry with sub-pages opens a fly-out listing them (Articles → categories → subcategories). The pointer can travel diagonally towards an open fly-out without a neighbouring entry taking over ("menu aim" in `menu.js`); without JavaScript the menu still works through CSS hover. On touch screens the button opens a full-screen menu with expandable sections. Keyboard users press Enter on *Menu*, Tab through the four entries, and press Enter on the chevron button next to an entry to open its sub-pages; Escape, or tabbing out of the menu, closes it.
 - **Printing** a page gives a clean reading list: no header or menu, dark text on white, and each article's address printed after its title.
-- **Colour**: each category has an accent from a colour-blind-checked palette, validated in light and dark mode. Colours mark things (stripes, bars) and are never the only way to tell categories apart.
-- **Dark mode** follows the visitor's system setting.
 - **No tracking, no client-side framework**: pages are plain HTML and CSS with one small script for the menu.
 
 ## Credits
 
-Articles, quotes and visualizations belong to their authors; every card links to the original. Category structure and many summaries come from the research guide *Tableau Mastery & Data Consultancy Careers: A Curated Free Reading List for The Information Lab / Data School Applicants*. The Tableau Repo is an independent reading list, not affiliated with Tableau, Salesforce, The Information Lab or The Data School.
+Articles, quotes and visualizations belong to their authors; every card links to the original. Category structure and many summaries come from the research guide *Tableau Mastery & Data Consultancy Careers: A Curated Free Reading List for The Information Lab / Data School Applicants*. The Tableau Repository is an independent reading list, not affiliated with Tableau, Salesforce, The Information Lab or The Data School.

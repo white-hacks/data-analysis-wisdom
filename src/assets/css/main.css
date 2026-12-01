@@ -1,204 +1,158 @@
 /* =============================================================================
-   The Tableau Repo: main stylesheet
+   The Tableau Repository: main stylesheet
    =============================================================================
+   Built on The Tableau Repo design system (tokens.json and README): seven
+   colours that recall Tableau's blue and Excel's green, three type styles
+   (Tahoma titles, Lato headings, Trebuchet MS text), a 4/8/16/32px spacing
+   scale and 4/8/14px corners.
+
    Sections
-     1. Design tokens (colours, type, spacing): light and dark
+     1. Design tokens and the roles they play on this site
      2. Base elements
      3. Layout helpers (container, sections, grids)
-     4. Header and brand
+     4. Header and logo
      5. Menu (hover on desktop, tap on touch screens)
      6. Page header and breadcrumbs
      7. Home page (hero, mini bar chart, section tiles)
      8. Cards (link, article, quote, viz, person)
      9. Small components (buttons, chips, callout, pager, profile)
     10. Footer
-    11. Utilities and reduced motion
+    11. Utilities, small screens, reduced motion, forced colours, print
 
-   Category colours: an element with data-color="blue|orange|aqua|…" gets
-   --accent set to that colour. Colours come from a colour-blind-checked
-   categorical palette; they are used for marks (stripes, bars, borders) and
-   never for body text.
+   Accents: each section of the site has one accent from the design system,
+   set on <body data-accent="…"> (see layouts/base.njk): "excel" for the
+   home page and Articles, "tableau" for Visualizations, "bronze" for Short
+   quotes. Accents mark things (bars, quote marks, small squares); they are
+   never the colour of text.
    ========================================================================== */
 
-/* 1. Design tokens --------------------------------------------------------- */
+/* 1. Design tokens ------------------------------------------------------------ */
 :root {
   color-scheme: light;
-  --surface: #fcfcfb;          /* page background */
-  --surface-2: #f4f3ef;        /* subtle panels */
-  --surface-3: #ebe9e3;        /* hover fills */
-  --card: #ffffff;
-  --line: #e3e1da;             /* hairlines */
-  --line-strong: #cfccc3;
-  --ink: #0b0b0b;              /* primary text */
-  --ink-2: #52514e;            /* secondary text */
-  --ink-3: #6b6a65;            /* muted text (≥ 4.5:1 on surface) */
-  --link: #1c5cab;
-  --focus: #2a78d6;
-  --warning-bg: #fff5dc;
-  --warning-ink: #6b4b00;
 
-  /* Categorical palette (light steps) */
-  --c-blue: #2a78d6;
-  --c-orange: #eb6834;
-  --c-aqua: #1baf7a;
-  --c-yellow: #eda100;
-  --c-magenta: #e87ba4;
-  --c-green: #008300;
-  --c-violet: #6250d6;
-  --c-red: #e34948;
+  /* The design system's colours, exactly as in its tokens.json. */
+  --tableaurepo-excel: #3f6457;          /* brand green: logo tile, buttons, links */
+  --tableaurepo-tableau1: #374b67;       /* Tableau blue: headings, navigation */
+  --tableaurepo-optional: #9b754e;       /* warm bronze accent: graphics only */
+  --tableaurepo-optional-light: #d6b791; /* light bronze: accents on dark or green grounds */
+  --tableaurepo-paper: #f6f4ef;          /* warm off-white page ground */
+  --tableaurepo-sage: #dfe8e3;           /* pale green: hairlines, row bands, hover fills */
+  --tableaurepo-ink: #1f2c28;            /* green-black: body text, header and footer ground */
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Inter Tight", var(--font-sans);
-  --font-quote: "Newsreader", Georgia, "Times New Roman", serif;
+  /* Type: families and styles from the design system. */
+  --font-lato: 'Lato', sans-serif;
+  --font-trebuchet-ms: 'Trebuchet MS', sans-serif;
+  --font-tahoma: 'Tahoma', sans-serif;
+  --text-tr-title: 700 32px/1.5 var(--font-tahoma);          /* page titles */
+  --text-tr-subtitle: 600 24px/1.5 var(--font-trebuchet-ms); /* home page subtitle */
+  --text-tr-heading: 600 21px/1.5 var(--font-lato);          /* section headings */
+  /* Body text. The design system gives it a 1.08 line height; paragraphs
+     here run to several lines, so they use 1.5 like the other styles. */
+  --text-tr-text: 400 16px/1.5 var(--font-trebuchet-ms);
 
-  --radius: 14px;
-  --radius-sm: 8px;
-  --shadow-sm: 0 1px 2px rgb(20 20 15 / 0.05);
-  --shadow: 0 1px 2px rgb(20 20 15 / 0.05), 0 10px 30px -12px rgb(20 20 15 / 0.18);
-  --header-h: 64px;
-  --gutter: 16px;
+  /* Spacing and corners from the design system. */
+  --space-1: 4px;   /* hairline gaps */
+  --space-2: 8px;   /* tight gaps inside controls */
+  --space-4: 16px;  /* card padding; clear space around the logo */
+  --space-8: 32px;  /* section gaps */
+  --radius-sm: 4px; /* inputs, tags, chart bars */
+  --radius-md: 8px; /* buttons, cards */
+  --radius-lg: 14px;/* large panels */
+
+  /* Roles: which token does which job on this site. Contrast on white /
+     paper: ink 14.5 / 13.2, tableau1 8.9 / 8.1, excel 6.6 / 6.0. */
+  --surface: var(--tableaurepo-paper);   /* page ground */
+  --card: #ffffff;                       /* cards, menus, page headers */
+  --line: var(--tableaurepo-sage);       /* hairlines */
+  --hover: var(--tableaurepo-sage);      /* hover fills */
+  --text: var(--tableaurepo-ink);        /* body text */
+  --heading: var(--tableaurepo-tableau1);/* headings, navigation, secondary text */
+  --link: var(--tableaurepo-excel);      /* links and primary buttons */
+  --focus: var(--tableaurepo-excel);     /* focus ring on light grounds */
+  --focus-on-dark: var(--tableaurepo-optional-light); /* 7.6:1 on ink */
+  --accent: var(--tableaurepo-excel);
+  /* Menus float over the page; their shadow is ink at low strength. */
+  --elevation: 0 8px 24px rgb(31 44 40 / 0.18);
+
+  --header-h: 76px; /* 44px logo + space-4 above and below */
+  --gutter: var(--space-4);
   --max: 1160px;
 }
+@media (min-width: 900px) { :root { --gutter: var(--space-8); } }
 
-/* Dark mode follows the operating system, unless a page is stamped
-   data-theme="light". data-theme="dark" forces it. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --surface: #1a1a19;
-    --surface-2: #21211f;
-    --surface-3: #2b2b28;
-    --card: #20201e;
-    --line: #34342f;
-    --line-strong: #4a4a44;
-    --ink: #f0efec;
-    --ink-2: #c3c2b7;
-    --ink-3: #a3a298;
-    --link: #86b6ef;
-    --focus: #5598e7;
-    --warning-bg: #3a2f12;
-    --warning-ink: #f3d68b;
-    --c-blue: #3987e5;
-    --c-orange: #d95926;
-    --c-aqua: #199e70;
-    --c-yellow: #c98500;
-    --c-magenta: #d55181;
-    --c-green: #008300;
-    --c-violet: #9085e9;
-    --c-red: #e66767;
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --surface: #1a1a19;
-  --surface-2: #21211f;
-  --surface-3: #2b2b28;
-  --card: #20201e;
-  --line: #34342f;
-  --line-strong: #4a4a44;
-  --ink: #f0efec;
-  --ink-2: #c3c2b7;
-  --ink-3: #a3a298;
-  --link: #86b6ef;
-  --focus: #5598e7;
-  --warning-bg: #3a2f12;
-  --warning-ink: #f3d68b;
-  --c-blue: #3987e5;
-  --c-orange: #d95926;
-  --c-aqua: #199e70;
-  --c-yellow: #c98500;
-  --c-magenta: #d55181;
-  --c-green: #008300;
-  --c-violet: #9085e9;
-  --c-red: #e66767;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
-}
+/* Section accents (see the header comment). */
+[data-accent="excel"]   { --accent: var(--tableaurepo-excel); }
+[data-accent="tableau"] { --accent: var(--tableaurepo-tableau1); }
+[data-accent="bronze"]  { --accent: var(--tableaurepo-optional); }
 
-/* Map data-color="…" to the --accent variable used by components. */
-[data-color="blue"]    { --accent: var(--c-blue); }
-[data-color="orange"]  { --accent: var(--c-orange); }
-[data-color="aqua"]    { --accent: var(--c-aqua); }
-[data-color="yellow"]  { --accent: var(--c-yellow); }
-[data-color="magenta"] { --accent: var(--c-magenta); }
-[data-color="green"]   { --accent: var(--c-green); }
-[data-color="violet"]  { --accent: var(--c-violet); }
-[data-color="red"]     { --accent: var(--c-red); }
-
-/* 2. Base elements ---------------------------------------------------------- */
+/* 2. Base elements ------------------------------------------------------------ */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + var(--space-4)); }
 body {
   margin: 0;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.6;
+  color: var(--text);
+  font: var(--text-tr-text);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   /* clip, not hidden: hidden would turn body into a scroll container while
      menu.js locks <html> scrolling, and the sticky header would scroll away. */
   overflow-x: clip;
 }
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; letter-spacing: -0.02em; margin: 0; overflow-wrap: break-word; }
+h1, h2, h3 { margin: 0; color: var(--heading); overflow-wrap: break-word; }
+h1 { font: var(--text-tr-title); }
+h2 { font: var(--text-tr-heading); }
+h3 { font-family: var(--font-lato); font-weight: 700; }
 p { margin: 0; }
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 img { max-width: 100%; display: block; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 .site-main { flex: 1; }
 
 .skip-link {
-  position: absolute; left: 16px; top: -100px; z-index: 100;
-  background: var(--ink); color: var(--surface); padding: 8px 14px; border-radius: var(--radius-sm);
+  position: absolute; left: var(--space-4); top: -100px; z-index: 100;
+  background: var(--tableaurepo-optional-light); color: var(--tableaurepo-ink);
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); font-weight: 700;
 }
-.skip-link:focus { top: 12px; }
+.skip-link:focus { top: var(--space-4); }
 
-/* 3. Layout helpers ---------------------------------------------------------- */
+/* 3. Layout helpers ------------------------------------------------------------ */
 .container { width: min(var(--max), 100% - 2 * var(--gutter)); margin-inline: auto; }
-.section { padding-block: 28px; }
-.section.section--tight { padding-block: 20px 0; }
-.section__heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; }
+.section { padding-block: var(--space-8); }
+.section.section--tight { padding-block: var(--space-8) 0; }
+.section__heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-8); margin-bottom: var(--space-4); }
 .section__heading .section__title { margin-bottom: 0; }
-.section__title { font-size: 1.35rem; margin-bottom: 18px; }
-.section__more { font-weight: 600; font-size: 0.95rem; text-decoration: none; }
+.section__title { margin-bottom: var(--space-4); }
+.section__more { font-weight: 700; font-size: 15px; text-decoration: none; }
 .section__more:hover { text-decoration: underline; }
 
-.card-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.card-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .card-grid--articles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
 .card-grid--people { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
 .card-grid--vizzes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
 .card-grid--sections { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 
-/* 4. Header and brand -------------------------------------------------------- */
+/* 4. Header and logo -------------------------------------------------------------
+   The header sits on tableaurepo-ink, with the design system's reversed
+   logo (paper tile, green bars; "The Tableau" in paper, "Repository" in
+   sage) at 44px tall and space-4 of clear space around it. */
 .site-header {
   position: sticky; top: 0; z-index: 50;
-  border-bottom: 1px solid var(--line);
+  background: var(--tableaurepo-ink); color: var(--tableaurepo-paper);
 }
-/* The frosted background sits on a pseudo-element: a backdrop-filter on the
-   header itself would trap the fixed-position mobile menu inside the header. */
-.site-header::before {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: saturate(1.4) blur(10px);
-  -webkit-backdrop-filter: saturate(1.4) blur(10px);
-}
-.site-header__inner { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
-.brand__mark { width: 28px; height: 28px; flex: none; }
-.brand__bar--1 { fill: var(--c-blue); }
-.brand__bar--2 { fill: var(--c-orange); }
-.brand__bar--3 { fill: var(--c-aqua); }
-.brand__name { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
-.brand__name strong { font-weight: 800; }
+.site-header__inner { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.brand { display: block; flex: none; border-radius: var(--radius-md); }
+.brand__logo { height: 44px; width: auto; }
+/* Focus rings on the dark header and footer use light bronze; inside the
+   menu panel (white or paper) they go back to the brand green. */
+.site-header :focus-visible, .site-footer :focus-visible { outline-color: var(--focus-on-dark); }
+.site-header .menu__panel :focus-visible { outline-color: var(--focus); }
 
-/* 5. Menu --------------------------------------------------------------------
+/* 5. Menu ------------------------------------------------------------------------
    Structure (see partials/menu.njk):
      nav.menu > button.menu__trigger + div.menu__panel > ul.menu__list--level-1
        > li.menu__item(--parent) > a.menu__link + button.menu__expand + ul (next level)
@@ -214,34 +168,35 @@ img { max-width: 100%; display: block; }
    accordion (.is-expanded).
    -------------------------------------------------------------------------- */
 .menu { position: relative; }
+/* The Menu button, on the dark header: paper text and a sage outline;
+   brand green behind it when hovered or open (paper on green: 6.0:1). */
 .menu__trigger {
-  display: inline-flex; align-items: center; gap: 10px;
-  height: 40px; padding: 0 16px 0 14px;
-  border: 1px solid var(--line-strong); border-radius: 999px;
-  background: var(--card); color: var(--ink);
-  font: 600 0.95rem/1 var(--font-sans); cursor: pointer;
-  box-shadow: var(--shadow-sm);
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  height: 40px; padding: 0 var(--space-4);
+  border: 1px solid var(--tableaurepo-sage); border-radius: var(--radius-md);
+  background: transparent; color: var(--tableaurepo-paper);
+  font: 700 15px/1 var(--font-trebuchet-ms); cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.menu.is-open .menu__trigger { background: var(--surface-3); border-color: var(--ink-3); }
-@media (hover: hover) { .menu__trigger:hover { background: var(--surface-3); border-color: var(--ink-3); } }
+.menu.is-open .menu__trigger { background: var(--tableaurepo-excel); }
+@media (hover: hover) { .menu__trigger:hover { background: var(--tableaurepo-excel); } }
 .menu__icon { display: grid; gap: 3px; width: 16px; }
 .menu__icon span { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: transform 0.2s ease, opacity 0.2s ease; }
 .menu.is-open .menu__icon span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
 .menu.is-open .menu__icon span:nth-child(2) { opacity: 0; }
 .menu.is-open .menu__icon span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
 
-.menu__list { list-style: none; margin: 0; padding: 6px; }
+.menu__list { list-style: none; margin: 0; padding: var(--space-1); }
 .menu__item { position: relative; display: flex; flex-wrap: wrap; align-items: center; }
 .menu__link {
-  flex: 1; display: block; padding: 9px 12px; border-radius: var(--radius-sm);
-  color: var(--ink); text-decoration: none; font-weight: 500; line-height: 1.3;
+  flex: 1; display: block; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm);
+  color: var(--heading); text-decoration: none; line-height: 1.35;
 }
 .menu__link.is-active { font-weight: 700; }
-.menu__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--c-blue); }
+.menu__link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--tableaurepo-excel); }
 .menu__expand {
   flex: none; width: 40px; height: 40px; border: 0; border-radius: var(--radius-sm);
-  background: transparent; color: var(--ink-2); cursor: pointer;
+  background: transparent; color: var(--heading); cursor: pointer;
 }
 .menu__expand::before {
   content: ""; display: block; width: 8px; height: 8px; margin: auto;
@@ -251,24 +206,24 @@ img { max-width: 100%; display: block; }
 /* Hover fills only where hover is real: touch browsers keep :hover on the
    last tapped row, which would look like the current section. */
 @media (hover: hover) {
-  .menu__link:hover, .menu__item:hover > .menu__link, .menu__expand:hover { background: var(--surface-3); }
+  .menu__link:hover, .menu__item:hover > .menu__link, .menu__expand:hover { background: var(--hover); }
 }
 
 /* Narrow / touch layout (default): full-width sheet + accordion. */
 .menu__panel {
   position: fixed; inset: var(--header-h) 0 0 0; z-index: 40;
   overflow-y: auto; overscroll-behavior: contain;
-  background: var(--surface); border-top: 1px solid var(--line);
-  padding: 8px var(--gutter) 32px;
+  background: var(--surface); color: var(--text);
+  padding: var(--space-2) var(--gutter) var(--space-8);
   display: none;
 }
 .menu.is-open .menu__panel { display: block; }
-.menu__panel .menu__list .menu__list { display: none; padding: 2px 0 6px 14px; margin-left: 12px; border-left: 2px solid var(--line); width: 100%; }
+.menu__panel .menu__list .menu__list { display: none; padding: 2px 0 var(--space-2) var(--space-4); margin-left: var(--space-4); border-left: 2px solid var(--line); width: 100%; }
 .menu__item.is-expanded > .menu__list { display: block; }
 .menu__item.is-expanded > .menu__expand::before { transform: rotate(-135deg); }
-.menu__list--level-1 > .menu__item > .menu__link { font-size: 1.1rem; font-weight: 600; }
+.menu__list--level-1 > .menu__item > .menu__link { font-family: var(--font-lato); font-size: 18px; font-weight: 700; }
 /* The section the visitor is in (Articles, Visualizations, Short quotes). */
-.menu__list--level-1 > .menu__item > .menu__link.is-active { font-weight: 800; color: var(--link); }
+.menu__list--level-1 > .menu__item > .menu__link.is-active { color: var(--link); }
 
 /* Desktop with a real hover pointer: hidden panel + left-cascading fly-outs.
    Two modes share this block:
@@ -283,7 +238,7 @@ img { max-width: 100%; display: block; }
 @media (hover: hover) and (pointer: fine) and (min-width: 900px) {
   .menu__panel {
     display: block; position: absolute; inset: auto; top: 100%; right: 0;
-    padding: 10px 0 0; background: transparent; border: 0; overflow: visible;
+    padding: var(--space-2) 0 0; background: transparent; overflow: visible;
     visibility: hidden; opacity: 0; transform: translateY(-6px);
     transition: opacity 0.16s ease 0.34s, transform 0.16s ease 0.34s, visibility 0s linear 0.5s;
   }
@@ -303,10 +258,10 @@ img { max-width: 100%; display: block; }
   .menu.is-dismissed:not(.is-open) .menu__panel .menu__list { visibility: hidden; opacity: 0; transition: none; }
   .menu__list {
     min-width: 250px; max-width: 320px;
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
+    box-shadow: var(--elevation);
   }
-  .menu__list--level-1 > .menu__item > .menu__link { font-size: 1rem; }
+  .menu__list--level-1 > .menu__item > .menu__link { font-size: 16px; }
   .menu__item { flex-wrap: nowrap; }
   .menu__expand { display: none; }
   /* With menu.js, the chevron button sits over the chevron drawn on the
@@ -319,12 +274,12 @@ img { max-width: 100%; display: block; }
   .menu--aim .menu__expand::before { display: none; }
   .menu--aim .menu__item:hover > .menu__link { background: transparent; }
   .menu--aim .menu__item > .menu__link:hover,
-  .menu--aim .menu__item.is-active > .menu__link { background: var(--surface-3); }
+  .menu--aim .menu__item.is-active > .menu__link { background: var(--hover); }
 
   /* Fly-outs: positioned to the left of their parent item. */
   .menu__panel .menu__list .menu__list {
-    display: block; position: absolute; z-index: 1; top: -7px; right: 100%; width: auto;
-    margin: 0 6px 0 0; padding: 6px; border-left: 1px solid var(--line);
+    display: block; position: absolute; z-index: 1; top: -5px; right: 100%; width: auto;
+    margin: 0 6px 0 0; padding: var(--space-1); border-left: 1px solid var(--line);
     visibility: hidden; opacity: 0; transform: translateX(6px);
     transition: opacity 0.14s ease 0.36s, transform 0.14s ease 0.36s, visibility 0s linear 0.5s;
   }
@@ -358,248 +313,244 @@ img { max-width: 100%; display: block; }
   .menu__item--parent > .menu__link { position: relative; padding-left: 28px; }
   .menu__item--parent > .menu__link::before {
     content: ""; position: absolute; left: 12px; top: 50%; width: 6px; height: 6px;
-    border-left: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3);
+    border-left: 2px solid var(--heading); border-bottom: 2px solid var(--heading);
     transform: translateY(-50%) rotate(45deg);
   }
 }
 
-/* 6. Page header and breadcrumbs ------------------------------------------------ */
-/* --accent is inherited from <body data-color="…">, set per page. */
+/* 6. Page header and breadcrumbs -------------------------------------------------- */
 .page-header {
   position: relative;
-  padding: 32px 0 30px;
+  padding: var(--space-8) 0;
   border-bottom: 1px solid var(--line);
-  background: var(--surface-2);
+  background: var(--card);
 }
-/* Short accent bar in the page's category colour, aligned with the content. */
+/* Short bar in the section's accent, aligned with the content. */
 .page-header > .container::before {
-  content: ""; display: block; width: 48px; height: 4px; border-radius: 2px;
-  background: var(--accent); margin-bottom: 18px;
+  content: ""; display: block; width: var(--space-8); height: 4px; border-radius: var(--radius-sm);
+  background: var(--accent); margin-bottom: var(--space-4);
 }
-.page-header__title { font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3rem); font-weight: 800; max-width: 22ch; }
-.page-header__intro { margin-top: 12px; max-width: 68ch; font-size: 1.075rem; color: var(--ink-2); }
+.page-header__title { max-width: 30ch; }
+.page-header__intro { margin-top: var(--space-2); max-width: 68ch; }
 .page-header__meta {
-  margin-top: 16px; display: inline-flex; align-items: center; gap: 8px;
-  font-size: 0.875rem; font-weight: 600; color: var(--ink-2);
+  margin-top: var(--space-4); display: inline-flex; align-items: center; gap: var(--space-2);
+  font-size: 14px; font-weight: 700; color: var(--heading);
 }
-.page-header__meta::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+.page-header__meta::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--accent); }
 
-.breadcrumbs ol { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.875rem; color: var(--ink-3); }
-.breadcrumbs li + li::before { content: "/"; margin-right: 4px; color: var(--line-strong); }
-.breadcrumbs a { color: var(--ink-2); text-decoration: none; }
-.breadcrumbs a:hover { text-decoration: underline; color: var(--ink); }
+.breadcrumbs ol { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); font-size: 14px; color: var(--heading); }
+.breadcrumbs li + li::before { content: "/"; margin-right: var(--space-1); }
+.breadcrumbs a { color: var(--heading); text-decoration: none; }
+.breadcrumbs a:hover { text-decoration: underline; }
 
-/* 7. Home page ------------------------------------------------------------------- */
-.hero { padding: clamp(40px, 7vw, 88px) 0 clamp(28px, 5vw, 56px); border-bottom: 1px solid var(--line); background: var(--surface-2); }
-.hero__inner { display: grid; gap: 40px; align-items: center; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 960px) { .hero__inner { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; } }
-.eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
-.hero__title { font-size: clamp(2.4rem, 1.4rem + 4.6vw, 4.6rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; }
-.hero__title span { display: block; color: var(--ink-2); }
-.hero__lede { margin-top: 22px; font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem); color: var(--ink-2); max-width: 60ch; }
+/* 7. Home page --------------------------------------------------------------------- */
+.hero { padding: calc(var(--space-8) * 2) 0 var(--space-8); border-bottom: 1px solid var(--line); background: var(--card); }
+.hero__inner { display: grid; gap: var(--space-8); align-items: center; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .hero__inner { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: calc(var(--space-8) * 2); } }
+/* Title and subtitle mirror the wordmark: Tableau blue, then Excel green. */
+.hero__title span { display: block; }
+.hero__subtitle { margin-top: var(--space-2); font: var(--text-tr-subtitle); color: var(--tableaurepo-excel); }
+.hero__lede { margin-top: var(--space-4); max-width: 60ch; }
 
-/* Mini bar chart: one bar per category. Bars ≤ 24px thick, square at the
-   baseline, 4px rounded at the data end; values sit at the bar tip in text
-   colour; the bar colour carries category identity only. */
-.mini-chart { margin: 0; padding: 22px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
-.mini-chart__title { font-weight: 700; font-size: 0.95rem; margin-bottom: 14px; }
-.mini-chart__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+/* Mini bar chart: one bar per category, sorted longest first on a single
+   axis, like the bars of the logo. Bars are brand green, square at the
+   axis and rounded (radius-sm) at the data end; values sit at the bar tip
+   in text colour. */
+.mini-chart { margin: 0; padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
+.mini-chart__title { font: 700 16px/1.5 var(--font-lato); color: var(--heading); margin-bottom: var(--space-2); }
+.mini-chart__rows { list-style: none; margin: 0; padding: 0; display: grid; }
 .mini-chart__row {
-  display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); align-items: center; gap: 12px;
-  padding: 6px 8px; border-radius: var(--radius-sm); color: var(--ink); text-decoration: none;
+  display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); align-items: center; gap: var(--space-2);
+  padding: 6px var(--space-2); border-radius: var(--radius-sm); color: var(--text); text-decoration: none;
 }
-.mini-chart__row:hover { background: var(--surface-3); }
-.mini-chart__label { font-size: 0.9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mini-chart__track { display: flex; align-items: center; gap: 8px; border-left: 1px solid var(--line-strong); min-height: 22px; }
-.mini-chart__bar { display: block; height: 16px; width: calc(var(--value) * 0.82); min-width: 3px; background: var(--accent); border-radius: 0 4px 4px 0; transition: filter 0.15s ease; }
-.mini-chart__row:hover .mini-chart__bar { filter: brightness(1.08) saturate(1.1); }
-.mini-chart__value { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mini-chart__row:hover { background: var(--hover); }
+.mini-chart__label { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The track stretches over the row's padding so the axis runs unbroken. */
+.mini-chart__track { align-self: stretch; margin-block: -6px; display: flex; align-items: center; gap: var(--space-2); border-left: 3px solid var(--tableaurepo-excel); min-height: 34px; }
+.mini-chart__bar { display: block; height: 18px; width: calc(var(--value) * 0.82); min-width: 3px; background: var(--tableaurepo-excel); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.mini-chart__value { font-size: 14px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 
 .section-tile {
-  position: relative; display: flex; flex-direction: column; gap: 6px;
-  padding: 24px 24px 26px; border-radius: var(--radius); text-decoration: none; color: var(--ink);
-  background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-  overflow: hidden;
+  position: relative; display: flex; flex-direction: column; gap: var(--space-1);
+  padding: var(--space-4); border-radius: var(--radius-md); color: var(--text);
+  background: var(--card); border: 1px solid var(--line); overflow: hidden;
+  transition: border-color 0.15s ease;
 }
 .section-tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent); }
-.section-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--line-strong); }
-.section-tile__count { font-family: var(--font-display); font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-.section-tile__title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; }
-.section-tile__text { color: var(--ink-2); font-size: 0.95rem; }
+.section-tile:hover { border-color: var(--tableaurepo-excel); }
+.section-tile__count { margin-top: var(--space-2); font: var(--text-tr-title); color: var(--heading); line-height: 1.2; }
+.section-tile__title { font: var(--text-tr-heading); }
+.section-tile__text { font-size: 15px; }
 
-/* 8. Cards ---------------------------------------------------------------------- */
-/* Link card: a whole card that links to another page on the site. */
+/* 8. Cards -------------------------------------------------------------------------- */
+/* Link card: a card that links to another page on the site. */
 .link-card {
-  position: relative; display: flex; flex-direction: column; gap: 8px;
-  padding: 22px 22px 18px 26px; border-radius: var(--radius);
-  background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
-  color: var(--ink); text-decoration: none; overflow: hidden;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  position: relative; display: flex; flex-direction: column; gap: var(--space-2);
+  padding: calc(var(--space-4) + 4px) var(--space-4) var(--space-4); border-radius: var(--radius-md);
+  background: var(--card); border: 1px solid var(--line); color: var(--text); overflow: hidden;
+  transition: border-color 0.15s ease;
 }
-.link-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--line-strong); }
-.link-card__stripe { position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--accent); }
-.link-card__title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; }
+.link-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent); }
+.link-card:hover { border-color: var(--tableaurepo-excel); }
+.link-card__title { font: var(--text-tr-heading); line-height: 1.3; }
 /* "Stretched link": the title is the only link in a card or tile, and its
    ::after covers the whole card, so the card is clickable while screen
    readers announce just the title. The focus ring is drawn on the card. */
-.link-card__title, .section-tile__title { color: inherit; text-decoration: none; }
-.link-card__title::after, .section-tile__title::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius); }
+.link-card__title, .section-tile__title { color: var(--heading); text-decoration: none; }
+.link-card__title::after, .section-tile__title::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-md); }
 .link-card__title:focus-visible, .section-tile__title:focus-visible { outline: none; }
 .link-card__title:focus-visible::after, .section-tile__title:focus-visible::after { outline: 3px solid var(--focus); outline-offset: -3px; }
-.link-card__description { color: var(--ink-2); font-size: 0.95rem; }
-.link-card__preview { display: grid; gap: 4px; margin-top: 2px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 0.875rem; color: var(--ink-2); }
-.link-card__preview span { display: block; padding-left: 14px; position: relative; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.link-card__preview span::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
-.link-card__meta { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 600; color: var(--ink-3); }
-.link-card__arrow { font-size: 1.1rem; color: var(--ink); transition: transform 0.18s ease; }
+.link-card__description { font-size: 15px; }
+.link-card__preview { display: grid; gap: var(--space-1); padding-top: var(--space-2); border-top: 1px solid var(--line); font-size: 14px; color: var(--heading); }
+.link-card__preview span { padding-left: var(--space-4); position: relative; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.link-card__preview span::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; border-radius: 1px; background: var(--accent); }
+.link-card__meta { margin-top: auto; padding-top: var(--space-2); display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; color: var(--heading); }
+.link-card__arrow { font-size: 18px; color: var(--link); transition: transform 0.18s ease; }
 .link-card:hover .link-card__arrow { transform: translateX(3px); }
 
 /* Article card. */
 .article-card {
-  display: flex; flex-direction: column; gap: 8px; height: 100%;
-  padding: 20px 22px; border-radius: var(--radius);
-  background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: var(--space-2); height: 100%;
+  padding: var(--space-4); border-radius: var(--radius-md);
+  background: var(--card); border: 1px solid var(--line);
 }
-.article-card__meta { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-3); }
-.article-card__publisher { color: var(--ink-2); }
-.article-card__title { font-size: 1.12rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
-.article-card__title a { color: var(--ink); text-decoration: none; background-image: linear-gradient(var(--accent), var(--accent)); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size 0.25s ease; }
+.article-card__meta { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--heading); }
+.article-card__title { font-size: 18px; line-height: 1.35; }
+.article-card__title a { color: var(--heading); text-decoration: none; background-image: linear-gradient(var(--link), var(--link)); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size 0.25s ease; }
 .article-card__title a:hover { background-size: 100% 2px; }
-.article-card__authors { font-size: 0.9rem; font-weight: 600; color: var(--ink-2); }
-.article-card__summary { font-size: 0.95rem; color: var(--ink-2); }
-.article-card__note { font-size: 0.9rem; color: var(--ink-2); padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); border-left: 3px solid var(--accent); }
-.article-card__label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
-.article-card__alternate { font-size: 0.875rem; color: var(--ink-2); }
-.article-card__alternate a { font-weight: 600; }
-.article-card__caveat { font-size: 0.85rem; color: var(--warning-ink); background: var(--warning-bg); padding: 8px 12px; border-radius: var(--radius-sm); }
+.article-card__authors { font-size: 14px; font-weight: 700; color: var(--heading); }
+.article-card__note { font-size: 15px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--surface); }
+.article-card__label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tableaurepo-excel); margin-bottom: 2px; }
+.article-card__alternate { font-size: 14px; color: var(--heading); }
+.article-card__alternate a { font-weight: 700; }
+.article-card__caveat { font-size: 14px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--tableaurepo-optional); }
 .article-card__caveat::before { content: "Heads-up · "; font-weight: 700; }
 /* The ↗ after external links. The templates start it with a word joiner
    (&#8288;) so it can never wrap onto a line of its own. */
-.external { padding-left: 0.25em; font-size: 0.85em; color: var(--ink-3); }
+.external { padding-left: 0.25em; font-size: 0.85em; color: var(--heading); }
 
-/* Quote card. Balanced columns on wide screens. */
-.quote-grid { columns: 3 300px; column-gap: 16px; }
+/* Quote card: Lato italic on white, with a quotation mark in the accent. */
+.quote-grid { columns: 3 300px; column-gap: var(--space-4); }
 .quote-card {
-  break-inside: avoid; margin: 0 0 16px; padding: 22px 22px 18px;
-  border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  break-inside: avoid; margin: 0 0 var(--space-4); padding: var(--space-4);
+  border-radius: var(--radius-md); background: var(--card); border: 1px solid var(--line);
   position: relative;
 }
 .quote-card::before {
-  content: "“"; position: absolute; top: 6px; left: 16px;
-  font-family: var(--font-quote); font-size: 3.6rem; line-height: 1; color: var(--accent); opacity: 0.9;
+  content: "“"; position: absolute; top: var(--space-2); left: var(--space-4);
+  font: 700 48px/1 var(--font-lato); color: var(--accent);
 }
-.quote-card__text { margin: 0; padding-top: 26px; }
-.quote-card__text p { font-family: var(--font-quote); font-style: italic; font-size: 1.2rem; line-height: 1.45; color: var(--ink); }
-.quote-card__credit { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 2px; font-size: 0.875rem; }
-.quote-card__author { font-weight: 700; color: var(--ink); }
-.quote-card__author a { color: inherit; }
-.quote-card__source { font-style: normal; color: var(--ink-2); }
-.quote-card__source a { color: var(--ink-2); }
+.quote-card__text { margin: 0; padding-top: var(--space-8); }
+.quote-card__text p { font: italic 400 18px/1.5 var(--font-lato); color: var(--text); }
+.quote-card__credit { margin-top: var(--space-4); padding-top: var(--space-2); border-top: 1px solid var(--line); display: grid; gap: 2px; font-size: 14px; }
+.quote-card__author { font-weight: 700; color: var(--text); }
+.quote-card__source { font-style: normal; }
 
 /* Viz card: Tableau Public thumbnail. */
 .viz-card {
-  display: flex; flex-direction: column; border-radius: var(--radius); overflow: hidden;
-  background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
-  color: var(--ink); text-decoration: none;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  display: flex; flex-direction: column; border-radius: var(--radius-md); overflow: hidden;
+  background: var(--card); border: 1px solid var(--line);
+  color: var(--text); text-decoration: none;
+  transition: border-color 0.15s ease;
 }
-.viz-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.viz-card:hover { border-color: var(--tableaurepo-excel); }
 /* Tableau Public previews are 736×454; the frame matches so nothing is cropped. */
-.viz-card__frame { display: block; aspect-ratio: 736 / 454; background: var(--surface-3); overflow: hidden; border-bottom: 1px solid var(--line); }
+.viz-card__frame { display: block; aspect-ratio: 736 / 454; background: var(--hover); overflow: hidden; border-bottom: 1px solid var(--line); }
 /* Shown when Tableau Public has no preview image for a viz. */
 .viz-card__no-preview {
-  display: grid; place-items: center; height: 100%; padding: 16px; text-align: center;
-  font-size: 0.85rem; font-weight: 600; color: var(--ink-3);
-  background: repeating-linear-gradient(135deg, var(--surface-2) 0 10px, var(--surface-3) 10px 20px);
+  display: grid; place-items: center; height: 100%; padding: var(--space-4); text-align: center;
+  font-size: 14px; font-weight: 700; color: var(--heading);
+  background: repeating-linear-gradient(135deg, var(--tableaurepo-paper) 0 10px, var(--tableaurepo-sage) 10px 20px);
 }
 .viz-card__frame img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 0.4s ease; }
 .viz-card:hover .viz-card__frame img { transform: scale(1.03); }
-.viz-card__body { display: grid; gap: 4px; padding: 12px 14px 14px; }
-.viz-card__title { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.viz-card__stats { font-size: 0.8rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.viz-card__body { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-4) var(--space-4); }
+.viz-card__title { font: 700 16px/1.35 var(--font-lato); color: var(--heading); overflow-wrap: anywhere; }
+.viz-card__stats { font-size: 13px; color: var(--heading); font-variant-numeric: tabular-nums; }
 
 /* Person card (Visualizations index). */
 .person-card {
-  display: flex; flex-direction: column; gap: 14px; padding: 22px;
-  border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4);
+  border-radius: var(--radius-md); background: var(--card); border: 1px solid var(--line);
 }
-.person-card__top { display: flex; align-items: center; gap: 14px; }
-.person-card__name { font-size: 1.3rem; font-weight: 800; }
-.person-card__name a { color: var(--ink); text-decoration: none; }
+.person-card__top { display: flex; align-items: center; gap: var(--space-4); }
+.person-card__name a { color: var(--heading); text-decoration: none; }
 .person-card__name a:hover { text-decoration: underline; }
-.person-card__affiliation { font-size: 0.875rem; color: var(--ink-3); font-weight: 500; }
-.person-card__bio { font-size: 0.95rem; color: var(--ink-2); }
-.person-card__strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.person-card__strip img { width: 100%; aspect-ratio: 736 / 454; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-3); }
-.person-card__links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.person-card__affiliation { font-size: 14px; color: var(--heading); }
+.person-card__bio { font-size: 15px; }
+.person-card__strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.person-card__strip img { width: 100%; aspect-ratio: 736 / 454; object-fit: cover; object-position: top; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--hover); }
+.person-card__links { margin-top: auto; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.person-card__links .button { font-size: 14px; }
 
-.avatar { width: 64px; height: 64px; flex: none; border-radius: 50%; object-fit: cover; background: var(--surface-3); border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--line); }
+.avatar { width: 64px; height: 64px; flex: none; border-radius: 50%; object-fit: cover; background: var(--hover); border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--line); }
 .avatar--large { width: 96px; height: 96px; }
-.avatar--initials { display: grid; place-items: center; font-weight: 800; font-size: 1.4rem; color: var(--ink-2); }
+.avatar--initials { display: grid; place-items: center; font: 700 24px/1 var(--font-lato); color: var(--heading); }
 
-/* 9. Small components ---------------------------------------------------------------- */
+/* 9. Small components --------------------------------------------------------------- */
+/* Buttons: brand green with paper text (primary), or white with green
+   text and outline (secondary). */
 .button {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 8px 16px;
-  border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card);
-  color: var(--ink); font-weight: 600; font-size: 0.9rem; text-decoration: none;
+  display: inline-flex; align-items: center; gap: var(--space-1); min-height: 40px; padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md); border: 1px solid var(--tableaurepo-excel); background: var(--card);
+  color: var(--tableaurepo-excel); font: 700 15px/1.3 var(--font-trebuchet-ms); text-decoration: none;
   max-width: 100%; overflow-wrap: anywhere;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.button:hover { background: var(--surface-3); border-color: var(--ink-3); }
-.button--primary { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.button--primary:hover { background: var(--ink-2); border-color: var(--ink-2); }
-.button--primary .external { color: inherit; opacity: 0.8; }
+.button:hover { background: var(--hover); }
+.button .external { color: inherit; }
+.button--primary { background: var(--tableaurepo-excel); color: var(--tableaurepo-paper); }
+.button--primary:hover { background: var(--tableaurepo-ink); border-color: var(--tableaurepo-ink); }
 
-.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
-.chip { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line-strong); color: var(--ink); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
-.chip:hover { background: var(--surface-3); }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; }
+.chip { display: inline-block; padding: var(--space-1) var(--space-4); border-radius: var(--radius-sm); background: var(--card); border: 1px solid var(--line); color: var(--heading); font-size: 14px; font-weight: 700; text-decoration: none; }
+.chip:hover { background: var(--hover); }
 
-.callout {
-  padding: 18px 22px; border-radius: var(--radius); background: var(--card);
-  border: 1px solid var(--line); border-left: 5px solid var(--accent); box-shadow: var(--shadow-sm);
-}
-.callout__title { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 6px; }
-.callout__text { font-size: 1.05rem; color: var(--ink); max-width: 80ch; }
+/* Callout: the guide's takeaways. */
+.callout { position: relative; padding: calc(var(--space-4) + 4px) var(--space-4) var(--space-4); border-radius: var(--radius-md); background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+.callout::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent); }
+.callout__title { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tableaurepo-excel); margin-bottom: var(--space-1); }
+.callout__text { max-width: 80ch; }
 
-.pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-bottom: 48px; }
-.pager__link { display: grid; gap: 2px; padding: 16px 18px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; font-weight: 700; }
-.pager__link span { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-.pager__link:hover { border-color: var(--line-strong); background: var(--surface-3); }
-.pager__link:hover span { color: var(--ink-2); }
+.pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); padding-bottom: calc(var(--space-8) + var(--space-4)); }
+.pager__link { display: grid; gap: 2px; padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--card); color: var(--heading); text-decoration: none; font: 700 16px/1.35 var(--font-lato); }
+.pager__link span { font: 700 12px/1.5 var(--font-trebuchet-ms); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tableaurepo-excel); }
+.pager__link:hover { border-color: var(--tableaurepo-excel); background: var(--hover); }
 .pager__link--next { text-align: right; grid-column: 2; }
 
-.profile { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.profile { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: flex-start; }
 .profile__text { flex: 1 1 320px; min-width: 0; }
-.profile__affiliation { margin-top: 6px; font-weight: 600; color: var(--ink-3); }
-.profile__links { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
-.fine-print { margin-top: 14px; font-size: 0.8rem; color: var(--ink-3); }
+.profile__affiliation { font-weight: 700; color: var(--tableaurepo-excel); }
+.profile__links { margin-top: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.fine-print { margin-top: var(--space-4); font-size: 13px; color: var(--heading); }
 
-/* 10. Footer ------------------------------------------------------------------------- */
-.site-footer { margin-top: 48px; border-top: 1px solid var(--line); background: var(--surface-2); }
-.site-footer__inner { display: grid; gap: 20px; padding-block: 32px 40px; grid-template-columns: minmax(0, 1fr); }
+/* 10. Footer --------------------------------------------------------------------------
+   On tableaurepo-ink like the header, with the reversed logo. Text is
+   paper (13.2:1) or sage (11.6:1). */
+.site-footer { margin-top: var(--space-8); background: var(--tableaurepo-ink); color: var(--tableaurepo-sage); }
+.site-footer__inner { display: grid; gap: var(--space-4) var(--space-8); padding-block: var(--space-8) calc(var(--space-8) + var(--space-4)); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 720px) { .site-footer__inner { grid-template-columns: minmax(0, 1fr) auto; } .site-footer__note { grid-column: 1 / -1; } }
-.site-footer__name { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; }
-.site-footer__tagline { color: var(--ink-2); }
-.site-footer__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
-.site-footer__links a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.site-footer__logo { height: 40px; width: auto; }
+.site-footer__tagline { margin-top: var(--space-2); font-size: 15px; }
+.site-footer__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+@media (min-width: 720px) { .site-footer__links { column-gap: var(--space-8); } }
+.site-footer__links a { color: var(--tableaurepo-paper); font-weight: 700; text-decoration: none; }
 .site-footer__links a:hover { text-decoration: underline; }
-.site-footer__note { font-size: 0.85rem; color: var(--ink-3); max-width: 80ch; }
+.site-footer__note { padding-top: var(--space-4); font-size: 14px; max-width: 80ch; }
 
-/* 11. Utilities and reduced motion ----------------------------------------------------- */
+/* 11. Utilities, small screens, reduced motion, forced colours, print ----------------- */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 @media (max-width: 599px) {
-  .section { padding-block: 22px; }
-  .page-header { padding: 26px 0 22px; }
-  .brand__name { font-size: 1.05rem; }
+  :root { --header-h: 72px; } /* 40px logo + space-4 above and below */
+  .brand__logo { height: 40px; }
+  .hero { padding-top: var(--space-8); }
   /* Hidden visually, but still the button's accessible name. */
   .menu__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .menu__trigger { padding: 0 12px; }
+  .menu__trigger { padding: 0; width: 40px; justify-content: center; }
   .pager { grid-template-columns: minmax(0, 1fr); }
   .pager__link--next { grid-column: 1; }
-  .mini-chart { padding: 16px; }
-  .mini-chart__row { grid-template-columns: minmax(0, 8.75rem) minmax(0, 1fr); gap: 8px; }
+  .mini-chart__row { grid-template-columns: minmax(0, 8.75rem) minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -607,25 +558,19 @@ img { max-width: 100%; display: block; }
 }
 
 @media (forced-colors: active) {
-  .mini-chart__bar, .link-card__stripe, .section-tile::before { background: CanvasText; }
+  .mini-chart__bar, .link-card::before, .section-tile::before, .callout::before, .page-header > .container::before { background: CanvasText; }
   .menu__icon span { background: ButtonText; }
 }
 
-/* Printing a reading list: no sticky header or menu, light colours even in
-   dark mode, cards kept whole, and article links printed as URLs. The
-   selector matches every page and comes after the dark-mode tokens, so it
-   wins over them. */
+/* Printing a reading list: no header, menu or dark footer ground, black
+   text, cards kept whole, and article links printed as URLs. */
 @media print {
-  :root:not([data-theme="print"]) {
-    color-scheme: light;
-    --surface: #fff; --surface-2: #fff; --surface-3: #fff; --card: #fff;
-    --line: #ccc; --line-strong: #999;
-    --ink: #000; --ink-2: #333; --ink-3: #555; --link: #000;
-    --shadow-sm: none; --shadow: none;
+  :root {
+    --surface: #fff; --card: #fff; --line: #ccc; --hover: #fff;
+    --text: #000; --heading: #000; --link: #000;
   }
-  .site-header, .skip-link, .pager, .section__more, .site-footer__links { display: none; }
-  .page-header, .hero { background: none; }
+  .site-header, .skip-link, .pager, .section__more, .site-footer__links, .site-footer__logo { display: none; }
+  .page-header, .hero, .site-footer { background: none; color: #000; }
   .article-card, .quote-card, .link-card, .viz-card, .person-card, .callout { break-inside: avoid; }
   .article-card__title a::after { content: " (" attr(href) ")"; font-size: 0.8em; font-weight: 400; overflow-wrap: anywhere; }
-  .link-card:hover, .section-tile:hover { transform: none; }
 }

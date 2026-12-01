@@ -43,8 +43,8 @@ function tinyContent() {
   return {
     site: { name: "Test", url: "https://example.com", tagline: "t" },
     categories: [
-      { slug: "basics", title: "Basics", color: "blue", subcategories: [{ slug: "pills", title: "Pills", sections: [{ slug: "deep", title: "Deep dive" }] }] },
-      { slug: "misc", title: "Misc", color: "green", subcategories: [] },
+      { slug: "basics", title: "Basics", subcategories: [{ slug: "pills", title: "Pills", sections: [{ slug: "deep", title: "Deep dive" }] }] },
+      { slug: "misc", title: "Misc", subcategories: [] },
     ],
     articles: [
       { id: "a1", title: "A1", authors: ["Ann"], publisher: "P", url: "https://a1.test", summary: "s", placements: [{ topic: "basics/pills" }, { topic: "basics/pills", section: "deep", note: "again" }] },

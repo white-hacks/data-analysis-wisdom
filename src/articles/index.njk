@@ -11,7 +11,7 @@ description: Free Tableau articles organised by topic, from Tableau basics and v
   <div class="card-grid">
     {%- for category in catalog.categories %}
       {%- set meta = (category.topics | length) ~ " topics · " ~ category.articleCount ~ " articles" if category.topics.length else category.articleCount ~ " articles" -%}
-      {{ linkCard(category.title, category.url, category.description, meta, category.color, category.topicTitles) }}
+      {{ linkCard(category.title, category.url, category.description, meta, category.topicTitles) }}
     {%- endfor %}
   </div>
 </section>

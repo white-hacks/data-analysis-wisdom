@@ -15,10 +15,6 @@
 # FIELDS
 #   slug           URL-safe id (lowercase, hyphens)
 #   title          Display title
-#   color          Accent colour token defined in src/assets/css/main.css:
-#                  blue, orange, aqua, yellow, magenta, green, violet or red.
-#                  These are a colour-blind-checked set used in this order;
-#                  keep neighbouring categories in this order.
 #   description    One-line summary shown on cards
 #   subcategories  List of child topics (may be empty: see "miscellaneous")
 #     slug / title / description   as above
@@ -30,7 +26,6 @@
 
 - slug: tableau-basics
   title: Tableau basics
-  color: blue
   description: Cleaning, relating and typing your data, and the building blocks of every Tableau chart.
   subcategories:
     - slug: data-cleaning
@@ -65,7 +60,6 @@
 
 - slug: visualization
   title: Visualization
-  color: orange
   description: Perception science, design best practice, chart choice, storytelling and interactivity.
   subcategories:
     - slug: psychology
@@ -103,7 +97,6 @@
 
 - slug: data-manipulation
   title: Data manipulation
-  color: aqua
   description: Table calculations, LODs, calculated fields, maps, sets and parameters.
   subcategories:
     - slug: table-calculations
@@ -146,7 +139,6 @@
 
 - slug: data-career-tips
   title: Data career tips
-  color: yellow
   description: Consultancy craft, who hires Tableau talent, and the soft skills that set consultants apart.
   subcategories:
     - slug: the-work-itself
@@ -182,7 +174,6 @@
 
 - slug: extra
   title: Extra
-  color: magenta
   description: Performance optimization, certification prep and building a Tableau Public portfolio.
   subcategories:
     - slug: performance-optimization
@@ -201,6 +192,5 @@
 # articles directly (place articles with `topic: miscellaneous`).
 - slug: miscellaneous
   title: Miscellaneous
-  color: green
   description: Research on Tableau Public dashboards and libraries worth bookmarking.
   subcategories: []

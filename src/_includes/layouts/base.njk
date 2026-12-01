@@ -5,9 +5,11 @@
   main content area and footer.
 
   Page front matter it reads:
-    title        Page title (shown before " · The Tableau Repo"); omit on the home page.
+    title        Page title (shown before " · The Tableau Repository"); omit on the home page.
     description  Meta description; defaults to the site description.
-    accent       Category colour token for the page (blue, orange, aqua, …).
+    accent       The page's accent from the design system: "excel" (Articles and
+                 the home page, the default), "tableau" (Visualizations) or
+                 "bronze" (Short quotes). Used for marks only, never for text.
     noindex      true for pages search engines should skip (the 404 page);
                  they also get no canonical URL.
 #}
@@ -34,23 +36,23 @@
   <meta property="og:image" content="{{ '/assets/img/og-card.png' | absoluteUrl(site.url) }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Tableau Repo: Tableau data visualization tips &amp; principles">
+  <meta property="og:image:alt" content="The Tableau Repository: Tableau data visualization tips &amp; principles">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1a1a19" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#1f2c28">
+  <link rel="icon" href="/assets/img/logo/tableau-repository-mark-light-bg.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  {#- Web fonts load without holding up the first paint (the page shows in
-      the fallback fonts until they arrive); <noscript> covers browsers
-      without JavaScript. #}
-  {%- set fontsUrl = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" %}
+  {#- Lato is the design system's heading face and the only web font: Tahoma
+      (titles) and Trebuchet MS (text) are system fonts. It loads without
+      holding up the first paint (headings show in the fallback until it
+      arrives); <noscript> covers browsers without JavaScript. #}
+  {%- set fontsUrl = "https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" %}
   <link rel="stylesheet" href="{{ fontsUrl }}" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="{{ fontsUrl }}"></noscript>
   <link rel="stylesheet" href="/assets/css/main.css">
   <script src="/assets/js/menu.js" defer></script>
 </head>
-<body data-color="{{ accent or 'blue' }}">
+<body data-accent="{{ accent or 'excel' }}">
   <a class="skip-link" href="#main">Skip to content</a>
   {% include "partials/header.njk" %}
   <main id="main" class="site-main">

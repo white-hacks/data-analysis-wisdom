@@ -11,8 +11,8 @@ pagination:
 permalink: "{{ category.quotesUrl }}"
 eleventyComputed:
   title: "{{ category.title | safe }} quotes"
-  description: "{{ category.quoteCount }} short quotes from the {{ category.title | safe }} articles on The Tableau Repo, quoted word for word from Tableau experts and linked to their source."
-  accent: "{{ category.color }}"
+  description: "{{ category.quoteCount }} short quotes from the {{ category.title | safe }} articles on The Tableau Repository, quoted word for word from Tableau experts and linked to their source."
+  accent: bronze
 ---
 {% from "macros/components.njk" import pageHeader, quoteGrid with context %}
 {{ pageHeader(category.title ~ " quotes", "Short quotes from the articles in " ~ category.title ~ ", word for word, each linked to its source.", [{ title: "Short quotes", url: "/quotes/" }], category.quoteCount ~ " quotes") }}
@@ -34,12 +34,12 @@ eleventyComputed:
     <h2 class="section__title">{{ topic.title }}</h2>
     <a class="section__more" href="{{ topic.url }}">Read the {{ topic.placements.count }} articles<span class="visually-hidden"> on {{ topic.title }}</span><span aria-hidden="true"> →</span></a>
   </div>
-  {{ quoteGrid(topic.quotes, category.color) }}
+  {{ quoteGrid(topic.quotes) }}
 </section>
 {%- endfor %}
 
 {%- if category.quotes.length %}
 <section class="container section">
-  {{ quoteGrid(category.quotes, category.color) }}
+  {{ quoteGrid(category.quotes) }}
 </section>
 {%- endif %}

@@ -1,5 +1,5 @@
 # =============================================================================
-# Build, test and publish The Tableau Repo to GitHub Pages
+# Build, test and publish The Tableau Repository to GitHub Pages
 # =============================================================================
 # - Every push (to any branch, including pull request branches): unit
 #   tests, content validation, build, checks on the built pages, and

@@ -40,16 +40,15 @@
 {% endmacro %}
 
 {#
-  linkCard(title, url, description, meta, color, preview)
+  linkCard(title, url, description, meta, preview)
   A card that links to another page on the site (a category, a subcategory,
   a quote category…). Only the title is the link, so screen readers announce
-  a short link name; CSS stretches its click area over the whole card.
-    color    – category colour token (draws the accent stripe)
+  a short link name; CSS stretches its click area over the whole card. Its
+  accent bar takes the page's accent (body data-accent).
     preview  – optional list of strings shown as a short "includes" list
 #}
-{% macro linkCard(title, url, description, meta, color, preview) %}
-<div class="link-card" data-color="{{ color or 'blue' }}">
-  <span class="link-card__stripe" aria-hidden="true"></span>
+{% macro linkCard(title, url, description, meta, preview) %}
+<div class="link-card">
   <a class="link-card__title" href="{{ url }}">{{ title }}</a>
   {%- if description %}<span class="link-card__description">{{ description }}</span>{% endif %}
   {%- if preview and preview.length %}
@@ -109,12 +108,12 @@
 {% endmacro %}
 
 {#
-  quoteCard(quote, color)
+  quoteCard(quote)
   One short quote with its author and a link to the source article.
   `quote` is a decorated quote from lib/catalog.js (has .source and .authorUrl).
 #}
-{% macro quoteCard(quote, color) %}
-<figure class="quote-card" data-color="{{ color or 'blue' }}">
+{% macro quoteCard(quote) %}
+<figure class="quote-card">
   <blockquote class="quote-card__text"><p>{{ quote.text | smartQuotes }}</p></blockquote>
   <figcaption class="quote-card__credit">
     <span class="quote-card__author">
@@ -128,12 +127,12 @@
 {% endmacro %}
 
 {#
-  quoteGrid(quotes, color)
+  quoteGrid(quotes)
   Quotes laid out in balanced columns.
 #}
-{% macro quoteGrid(quotes, color) %}
+{% macro quoteGrid(quotes) %}
 <div class="quote-grid">
-  {%- for quote in quotes %}{{ quoteCard(quote, color) }}{% endfor %}
+  {%- for quote in quotes %}{{ quoteCard(quote) }}{% endfor %}
 </div>
 {% endmacro %}
 
@@ -194,11 +193,11 @@
 {% endmacro %}
 
 {#
-  callout(title, text, color)
+  callout(title, text)
   A highlighted box for the guide's takeaways and notes.
 #}
-{% macro callout(title, text, color) %}
-<aside class="callout" data-color="{{ color or 'blue' }}">
+{% macro callout(title, text) %}
+<aside class="callout">
   <p class="callout__title">{{ title }}</p>
   <p class="callout__text">{{ text }}</p>
 </aside>

@@ -1,7 +1,7 @@
 {
   "name": "the-tableau-repo",
   "version": "1.0.0",
-  "description": "The Tableau Repo (thetableaurepo.com): curated Tableau data visualization tips & principles: articles, visualizations and quotes from the community's experts.",
+  "description": "The Tableau Repository (thetableaurepo.com): curated Tableau data visualization tips & principles: articles, visualizations and quotes from the community's experts.",
   "private": true,
   "type": "commonjs",
   "scripts": {

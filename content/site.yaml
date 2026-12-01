@@ -1,7 +1,7 @@
 # =============================================================================
 # site.yaml: site-wide settings used by every page
 # =============================================================================
-name: The Tableau Repo
+name: The Tableau Repository
 url: https://thetableaurepo.com
 tagline: Tableau data visualization tips & principles
 # Meta description for the home page and pages without their own (aim for
@@ -12,6 +12,6 @@ description: >-
 # Shown in the footer.
 footerNote: >-
   Articles, quotes and visualizations belong to their authors. Every card
-  links to the original. The Tableau Repo is an independent reading list and
+  links to the original. The Tableau Repository is an independent reading list and
   is not affiliated with Tableau, Salesforce, The Information Lab or The Data
   School.

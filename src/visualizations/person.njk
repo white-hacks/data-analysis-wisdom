@@ -11,8 +11,8 @@ pagination:
 permalink: "{{ person.url }}"
 eleventyComputed:
   title: "{{ person.name | safe }}"
-  description: "Tableau Public visualizations by {{ person.name | safe }}, plus their articles and quotes on The Tableau Repo."
-  accent: orange
+  description: "Tableau Public visualizations by {{ person.name | safe }}, plus their articles and quotes on The Tableau Repository."
+  accent: tableau
 ---
 {% from "macros/components.njk" import vizCard, articleList, quoteGrid with context %}
 {%- set gallery = person.gallery -%}
@@ -75,6 +75,6 @@ eleventyComputed:
 {%- if person.quotes.length %}
 <section class="container section">
   <h2 class="section__title">Quotes</h2>
-  {{ quoteGrid(person.quotes, "orange") }}
+  {{ quoteGrid(person.quotes) }}
 </section>
 {%- endif %}

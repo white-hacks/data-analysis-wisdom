@@ -126,6 +126,76 @@ test("every page loads without errors and never scrolls sideways", async () => {
   }
 });
 
+test("header: the design system's logo, on the dark ground, links to the home page", async () => {
+  for (const [viewport, height] of [[{ width: 1280, height: 800 }, 44], [{ width: 390, height: 844 }, 40]]) {
+    const { context, page } = await openPage(browser, { viewport });
+    await page.goto(base + "/articles/visualization/");
+    const header = page.locator(".site-header");
+    assert.equal(await header.evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(31, 44, 40)"); // tableaurepo-ink
+    const home = page.getByRole("link", { name: "The Tableau Repository, home" });
+    assert.equal(await home.count(), 1);
+    const logo = home.locator("img");
+    assert.match(await logo.getAttribute("src"), /\/assets\/img\/logo\/tableau-repository-logo-horizontal-dark-bg\.svg$/);
+    const box = await logo.boundingBox();
+    assert.equal(Math.round(box.height), height, `logo height at ${viewport.width}px`);
+    // Top left, with at least 16px of clear space (design system rule).
+    const headerBox = await header.boundingBox();
+    assert.ok(box.x >= 16 && box.y - headerBox.y >= 16 && headerBox.y + headerBox.height - (box.y + box.height) >= 16, JSON.stringify({ box, headerBox }));
+    assert.ok(await logo.evaluate((img) => img.complete && img.naturalWidth > 0), "logo did not load");
+    await home.click();
+    await page.waitForURL(base + "/");
+    await context.close();
+  }
+});
+
+/**
+ * Lists text whose colour contrast against its background is below WCAG AA
+ * (4.5:1, or 3:1 for large text). Runs in the page.
+ */
+function lowContrastText() {
+  const parse = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+  const lum = ([r, g, b]) => {
+    const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  /** The first opaque background behind an element. */
+  const backgroundOf = (el) => {
+    for (let node = el; node; node = node.parentElement) {
+      const bg = parse(getComputedStyle(node).backgroundColor);
+      if (bg.length >= 3 && (bg.length < 4 || bg[3] > 0.5)) return bg;
+    }
+    return [255, 255, 255];
+  };
+  const problems = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const el = node.parentElement;
+    if (!node.textContent.trim() || el.closest(".visually-hidden, [aria-hidden='true'], script, style, noscript")) continue;
+    const style = getComputedStyle(el);
+    if (style.visibility === "hidden" || style.display === "none" || !el.getClientRects().length) continue;
+    const fg = parse(style.color);
+    const [a, b] = [lum(fg), lum(backgroundOf(el))].sort((x, y) => y - x);
+    const ratio = (a + 0.05) / (b + 0.05);
+    const size = parseFloat(style.fontSize);
+    const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+    if (ratio < (large ? 3 : 4.5)) problems.push(`${ratio.toFixed(2)}: "${node.textContent.trim().slice(0, 40)}"`);
+  }
+  return problems;
+}
+
+test("every text colour passes WCAG AA contrast on its background", async () => {
+  const { context, page } = await openPage(browser, { viewport: { width: 1280, height: 900 } });
+  for (const urlPath of allPagePaths()) {
+    await page.goto(base + urlPath);
+    assert.deepEqual(await page.evaluate(lowContrastText), [], urlPath);
+  }
+  // The open menu panel (white) on the dark header.
+  await page.hover(".menu__trigger");
+  await page.locator("#menu-panel").waitFor({ state: "visible" });
+  assert.deepEqual(await page.evaluate(lowContrastText), [], "open menu");
+  await context.close();
+});
+
 test("desktop: the menu is hidden until hovered, and fly-outs show sub-pages", async () => {
   const { context, page, errors } = await openPage(browser, { viewport: { width: 1440, height: 900 } });
   await page.goto(base + "/articles/tableau-basics/data-relationships/");
