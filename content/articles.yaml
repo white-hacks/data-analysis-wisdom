@@ -202,7 +202,7 @@
     - topic: visualization/best-practices
       note: The single best free compendium of Sleeper's best practices (data-ink ratio, brand colours, avoiding unnecessary colour on bars).
     - topic: visualization/dashboard-interactivity
-      note: Chapter 5, "3 Ways to Use Google with Tableau Dashboard Actions", uses URL actions to open Google Image searches, paid search ads and Google Trends. Chapter 4 has its own card on this page (Practical Tableau, 3 Creative Ways to Use Dashboard Actions).
+      note: 'Chapter 5, "3 Ways to Use Google with Tableau Dashboard Actions", uses URL actions to open Google Image searches, paid search ads and Google Trends. Chapter 4 has its own card on this page ("Practical Tableau: 3 Creative Ways to Use Dashboard Actions").'
 
 - id: flerlage-beyond-show-me
   title: The 'Tableau Twins' Take You Beyond Show Me
@@ -361,7 +361,7 @@
     - topic: visualization/psychology
     - topic: data-career-tips/companies-hiring
       section: other-uk-employers
-      note: Playfair Data, a US Tableau consultancy, publishes content that signals what top consultancies prize, strategy + design + engineering.
+      note: "Playfair Data, a US Tableau consultancy, publishes content that signals what top consultancies prize: strategy, design and engineering."
 
 - id: few-visual-perception
   title: Tapping the Power of Visual Perception
@@ -378,7 +378,7 @@
   authors: [Christopher G. Healey]
   publisher: North Carolina State University
   url: https://www.csc2.ncsu.edu/faculty/healey/PP/
-  summary: The academic reference site on preattentive processing (Treisman, Julész theories), feature hierarchies and post-attentive vision, with interactive demos.
+  summary: The academic reference site on preattentive processing (Treisman, Julesz theories), feature hierarchies and post-attentive vision, with interactive demos.
   placements:
     - topic: visualization/psychology
 
@@ -413,9 +413,10 @@
 
 - id: pmc-oncological-preattentive
   title: Visual Perception and Pre-Attentive Attributes in Oncological Data Visualisation
-  authors: [Authors listed on page]
+  authors: [Roberta Fusco et al.]
   publisher: PubMed Central (open access)
   url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12292122/
+  published: 2025-07-18
   summary: A recent peer-reviewed review of colour, shape, size, orientation and position as preattentive cues, with Gestalt and visual-hierarchy recommendations.
   placements:
     - topic: visualization/psychology
@@ -726,7 +727,7 @@
   authors: [Tableau]
   publisher: Tableau Help
   url: https://help.tableau.com/current/pro/desktop/en-us/functions_functions_date.htm
-  summary: DATEDIFF, DATEPART, DATETRUNC and #date# literals.
+  summary: "DATEDIFF, DATEPART, DATETRUNC and #date# literals."
   placements:
     - topic: data-manipulation/calculated-fields
 
@@ -997,7 +998,7 @@
   publisher: Rockborne
   url: https://rockborne.com/graduates/blog/data-science-soft-skills/
   published: 2023-09-25
-  summary: A London graduate data consultancy whose training covers stakeholder personas, assertiveness (pushing back on deadlines), presentations and data storytelling, a direct analogue to The Data School model.
+  summary: "A graduate's account of the soft-skills training that runs alongside the technical course at Rockborne, a London graduate data consultancy: interview practice, stakeholder management and assertiveness, presentations and data storytelling. A close analogue to The Data School model."
   placements:
     - topic: data-career-tips/companies-hiring
       section: other-uk-employers
@@ -1409,7 +1410,7 @@
   authors: [Shreya Arya]
   publisher: DataVizFairy
   url: https://datavizfairy.co.uk/b2vb-tips/using-multiple-data-sources/
-  summary: Eight illustrated tips for combining data sources to expand your analysis, from the Back to Viz Basics community project.
+  summary: Eight illustrated tips for combining data sources to expand your analysis, from the Back 2 Viz Basics community project.
   placements:
     - topic: tableau-basics/data-relationships
 
@@ -1725,7 +1726,7 @@
   publisher: The Information Lab
   url: https://www.theinformationlab.co.uk/community/blog/why-isnt-anyone-using-your-analytics-platform/
   published: 2025-12-16
-  summary: "Four blockers that kill analytics adoption: leadership that doesn't walk the talk, no time to work differently, training without purpose, and no data community. Plus how to address each."
+  summary: "Four blockers that kill analytics adoption: leadership that doesn't walk the talk, no time to work differently, training without purpose, and no data community, plus how to address each."
   placements:
     - topic: data-career-tips/the-work-itself
 
@@ -1784,7 +1785,7 @@
   authors: [Jevon Da Costa]
   publisher: The Data School UK
   url: https://www.thedataschool.co.uk/a/jevon-dacosta/the-proper-way-to-label-bin-ranges-on-a-histogram-tableau/
-  summary: Using a Titanic survival-by-age histogram, shows why Tableau's default bin labels (0, 5, 10…) confuse readers, and how a calculated field driven by a bin-size parameter labels each bar as a range that updates with the bin size.
+  summary: Uses a Titanic survival-by-age histogram to show why Tableau's default bin labels (0, 5, 10…) confuse readers, and how a calculated field driven by a bin-size parameter labels each bar as a range that updates with the bin size.
   placements:
     - topic: tableau-basics/basic-charting
 
@@ -1810,7 +1811,7 @@
   placements:
     - topic: data-manipulation/table-calculations
       section: partitioning-vs-addressing
-      note: "Partitioning is the 'for each', addressing the 'for every': read the table calc as one plain-English sentence."
+      note: 'Partitioning is the "for each", addressing the "for every": read the table calc as one plain-English sentence.'
     - topic: tableau-basics/blue-vs-green
       note: "Lesson 1: blue pills give headers, categorical colours and multi-select filters; green pills give axes, gradient colours and range filters."
 
@@ -1926,7 +1927,7 @@
   publisher: Playfair Data
   url: https://playfairdata.com/why-do-you-visualize-data/
   published: 2018-03-27
-  summary: "Sleeper's one-line purpose for visualizing data, finding and communicating actionable insights, and a stakeholder exercise that demonstrates visualization's value: ask for the highest number in a plain crosstab, then in a highlight table, then with only the highest and lowest values coloured."
+  summary: "Sleeper's one-line purpose for visualizing data (finding and communicating actionable insights) and a stakeholder exercise that demonstrates visualization's value: ask for the highest number in a plain crosstab, then in a highlight table, then with only the highest and lowest values coloured."
   caveat: Playfair Data asks for a free account to read past the introduction.
   placements:
     - topic: visualization/best-practices
@@ -1953,7 +1954,7 @@
   url: https://playfairdata.com/a-spreadsheet-is-not-a-data-visualization/
   published: 2016-03-14
   summary: "Why a text table is the weakest way to show more than one number (keep exact values as bar labels instead), and three legitimate uses for crosstabs in Tableau: Excel exports, oversized callout numbers, and filter or navigation views driven by dashboard actions."
-  caveat: Playfair Data asks for a free account to read past the introduction. Excerpted from Sleeper's book Practical Tableau (O'Reilly, 2018).
+  caveat: Playfair Data asks for a free account to read past the introduction. Later included in Sleeper's book Practical Tableau (O'Reilly, 2018).
   placements:
     - topic: visualization/chart-types
 
@@ -1964,11 +1965,11 @@
   url: https://playfairdata.com/how-to-highlight-the-highest-and-lowest-points-in-tableau/
   published: 2018-04-03
   summary: How one calculated field using WINDOW_MAX and WINDOW_MIN can colour just the highest and lowest values in a crosstab, why its addressing must span both dimensions instead of Table (Across), and a blank-header trick for square-mark highlight tables.
-  caveat: Playfair Data asks for a free account to read past the introduction. Excerpted from Sleeper's book Innovative Tableau (O'Reilly, 2020).
+  caveat: Playfair Data asks for a free account to read past the introduction. Later included in Sleeper's book Innovative Tableau (O'Reilly, 2020).
   placements:
     - topic: data-manipulation/table-calculations
     - topic: visualization/best-practices
-      note: Colour only the extremes so the view answers 'which is highest or lowest?' without the reader scanning every cell.
+      note: Colour only the extremes so the view answers "which is highest or lowest?" without the reader scanning every cell.
 
 - id: sleeper-creative-dashboard-actions
   title: "Practical Tableau: 3 Creative Ways to Use Dashboard Actions"
@@ -1976,7 +1977,7 @@
   publisher: Playfair Data
   url: https://playfairdata.com/practical-tableau-3-creative-ways-to-use-dashboard-actions/
   published: 2017-01-17
-  summary: "Explains the actions dialog (source and target sheets, hover, select or menu triggers, clearing options, target filters), then three uses: every sheet as a filter with separately tuned actions, YouTube videos in a Web Page object, and Google image searches from a click."
+  summary: "Explains the actions dialog (source and target sheets, hover, select or menu triggers, clearing options, target filters), then three uses: every sheet as a filter with separately tuned actions, YouTube videos in a Web Page object, and Google Image searches from a click."
   caveat: "Playfair Data asks for a free account to read past the introduction. An excerpt from Sleeper's book Practical Tableau, first posted in 2017: its primer covers only filter, highlight and URL actions, since set and parameter actions came later."
   placements:
     - topic: visualization/dashboard-interactivity
