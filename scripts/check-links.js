@@ -29,6 +29,7 @@
 
 const { loadContent } = require("../lib/load-content");
 const { request, mapWithConcurrency } = require("../lib/http");
+const { profileNameFromUrl, profileApiUrl } = require("../lib/tableau-public");
 
 /**
  * Checks one URL with a GET request (the body is not downloaded).
@@ -50,19 +51,6 @@ async function checkUrl(url, shown = url) {
 }
 
 /**
- * Maps a Tableau Public profile page to the JSON endpoint behind it
- * ("…/app/profile/andy.kriebel" → "…/profile/api/andy.kriebel"), or returns
- * null for other URLs. Called by collectUrls() for people.yaml profiles.
- *
- * @param {string} url
- * @returns {string|null}
- */
-function profileApiUrl(url) {
-  const match = /^https:\/\/public\.tableau\.com\/(?:app\/)?profile\/([^/?#]+)/.exec(url);
-  return match ? `https://public.tableau.com/profile/api/${match[1]}` : null;
-}
-
-/**
  * Collects every external URL the site links to, labelled with where it
  * comes from so a broken link is easy to find in the content files.
  * Called once by main().
@@ -76,7 +64,10 @@ function collectUrls(content) {
     ...(article.alternates || []).map((alt) => ({ label: `article:${article.id}:alternate`, url: alt.url })),
   ]);
   for (const person of content.people) {
-    if (person.tableauPublic) urls.push({ label: `person:${person.slug}`, url: person.tableauPublic, checkUrl: profileApiUrl(person.tableauPublic) });
+    if (person.tableauPublic) {
+      const profileName = profileNameFromUrl(person.tableauPublic);
+      urls.push({ label: `person:${person.slug}`, url: person.tableauPublic, checkUrl: profileName ? profileApiUrl(profileName) : null });
+    }
     if (person.website) urls.push({ label: `person:${person.slug}:website`, url: person.website });
   }
   return urls;

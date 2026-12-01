@@ -21,16 +21,17 @@
  *                      serves 50 per request).
  *
  * It uses the public JSON endpoints behind tableau.com profile pages. They are
- * not an official API, so if Tableau changes them this script is the one
- * place to update. The website build never calls Tableau Public: it reads
- * the saved JSON, and thumbnails are loaded from Tableau Public by the
- * visitor's browser.
+ * not an official API; their addresses are built in lib/tableau-public.js,
+ * the one place to update if Tableau changes them. The website build never
+ * calls Tableau Public: it reads the saved JSON, and thumbnails are loaded
+ * from Tableau Public by the visitor's browser.
  */
 
 const fs = require("node:fs");
 const path = require("node:path");
 const { loadContent, CONTENT_DIR } = require("../lib/load-content");
 const { request } = require("../lib/http");
+const { profileNameFromUrl, profileApiUrl, workbooksApiUrl, vizUrl, thumbnailUrl } = require("../lib/tableau-public");
 
 const PAGE_SIZE = 50; // Maximum page size Tableau Public accepts.
 
@@ -76,20 +77,6 @@ function parseArgs(argv, slugs) {
 }
 
 /**
- * Extracts the profile name from a Tableau Public profile URL
- * ("https://public.tableau.com/app/profile/andy.kriebel" → "andy.kriebel").
- * Called by fetchPerson() before any request.
- *
- * @param {string} url
- * @returns {string}
- */
-function profileNameFromUrl(url) {
-  const match = url.match(/\/profile\/([^/?#]+)/);
-  if (!match) throw new Error(`Not a Tableau Public profile URL: ${url}`);
-  return decodeURIComponent(match[1]);
-}
-
-/**
  * GETs a Tableau Public JSON endpoint.
  * Called by fetchPerson() for the profile and each page of workbooks.
  * @param {string} url
@@ -118,8 +105,8 @@ function toViz(profileName, workbook) {
   const [repo, , sheet] = workbook.defaultViewRepoUrl.split("/");
   return {
     title: workbook.title,
-    url: `https://public.tableau.com/app/profile/${profileName}/viz/${repo}/${sheet}`,
-    thumbnail: `https://public.tableau.com/static/images/${repo.slice(0, 2)}/${repo}/${sheet}/4_3.png`,
+    url: vizUrl(profileName, repo, sheet),
+    thumbnail: thumbnailUrl(repo, sheet),
     views: workbook.viewCount || 0,
     favorites: workbook.numberOfFavorites || 0,
   };
@@ -155,14 +142,12 @@ async function checkThumbnail(viz) {
  */
 async function fetchPerson(person, { limit, scan }) {
   const profileName = profileNameFromUrl(person.tableauPublic);
-  const profile = await getJson(`https://public.tableau.com/profile/api/${encodeURIComponent(profileName)}`);
+  if (!profileName) throw new Error(`Not a Tableau Public profile URL: ${person.tableauPublic}`);
+  const profile = await getJson(profileApiUrl(profileName));
 
   const workbooks = [];
   for (let start = 0; start < scan; start += PAGE_SIZE) {
-    const page = await getJson(
-      `https://public.tableau.com/public/apis/workbooks?profileName=${encodeURIComponent(profileName)}` +
-        `&start=${start}&count=${PAGE_SIZE}&visibility=NON_HIDDEN`,
-    );
+    const page = await getJson(workbooksApiUrl(profileName, start, PAGE_SIZE));
     workbooks.push(...(page.contents || []));
     if (!page.contents || page.contents.length < PAGE_SIZE) break;
   }

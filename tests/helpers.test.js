@@ -10,7 +10,8 @@ const assert = require("node:assert/strict");
 const { quoteAppearsIn, stripEllipses, htmlToText } = require("../lib/text");
 const { buildCatalog, collectPlacements } = require("../lib/catalog");
 const { validateContent, isValidDate } = require("../lib/validate");
-const { readableDate, compactNumber, hostname, smartQuotes } = require("../eleventy.config.js");
+const { readableDate, compactNumber, hostname, smartQuotes, isWithin, plural } = require("../lib/filters");
+const { profileNameFromUrl, profileApiUrl, workbooksApiUrl, thumbnailUrl } = require("../lib/tableau-public");
 
 test("quoteAppearsIn tolerates curly quotes, dashes and line breaks", () => {
   const source = "Tap into your audience’s schemas —\n and you improve their   experience.";
@@ -143,4 +144,23 @@ test("template filters format dates, numbers and host names", () => {
   assert.equal(compactNumber(999949), "999.9K");
   assert.equal(hostname("https://www.vizwiz.com/2026/x.html"), "vizwiz.com");
   assert.equal(smartQuotes(`Don't say "level of detail" ('90s)`), "Don’t say “level of detail” (’90s)");
+});
+
+test("menu and count filters", () => {
+  assert.equal(isWithin("/articles/maps/", "/articles/"), true);
+  assert.equal(isWithin("/quotes/", "/articles/"), false);
+  assert.equal(isWithin("/articles/", "/"), false);
+  assert.equal(isWithin("/", "/"), true);
+  assert.equal(plural(1, "article"), "1 article");
+  assert.equal(plural(3, "quote"), "3 quotes");
+});
+
+test("Tableau Public URLs are read and built in one place", () => {
+  assert.equal(profileNameFromUrl("https://public.tableau.com/app/profile/andy.kriebel/vizzes"), "andy.kriebel");
+  assert.equal(profileNameFromUrl("https://public.tableau.com/profile/s.foster"), "s.foster");
+  assert.equal(profileNameFromUrl("https://example.com/profile/x"), null);
+  assert.equal(profileNameFromUrl(undefined), null);
+  assert.equal(profileApiUrl("andy.kriebel"), "https://public.tableau.com/profile/api/andy.kriebel");
+  assert.match(workbooksApiUrl("a b", 50, 50), /profileName=a%20b&start=50&count=50/);
+  assert.equal(thumbnailUrl("TheTableauChartCatalog", "TableauChartExamples"), "https://public.tableau.com/static/images/Th/TheTableauChartCatalog/TableauChartExamples/4_3.png");
 });
